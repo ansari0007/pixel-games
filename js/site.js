@@ -2599,6 +2599,87 @@
 })();
 
 
+// --- Game Card 21 Thumbnail (Pixel Stacker) ---
+(function initCardCanvas21() {
+    const canvas = document.getElementById('card-canvas-21');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    function drawPixelStackerThumbnail() {
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#040510');
+        grad.addColorStop(0.5, '#130c2a');
+        grad.addColorStop(1, '#270836');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Ground grid
+        ctx.fillStyle = '#060714';
+        ctx.fillRect(0, H - 36, W, 36);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, H - 36);
+        ctx.lineTo(W, H - 36);
+        ctx.stroke();
+
+        // Stacked colorful slabs
+        const slabColors = ['#00f0ff', '#00bfff', '#bf00ff', '#ff007f', '#ffea00'];
+        const baseY = H - 56;
+        const slabH = 20;
+
+        slabColors.forEach((color, i) => {
+            const w = 240 - i * 26;
+            const x = (W - w) / 2 + (i % 2 === 0 ? 6 : -6);
+            const y = baseY - i * 22;
+
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, w, slabH);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.fillRect(x, y, w, 3);
+        });
+
+        // Falling sliced piece with sparks
+        const sliceX = 370;
+        const sliceY = 160;
+        ctx.save();
+        ctx.translate(sliceX, sliceY);
+        ctx.rotate(0.35);
+        ctx.fillStyle = '#ffea00';
+        ctx.fillRect(-15, -10, 30, 20);
+        ctx.restore();
+
+        // Sparks
+        ctx.fillStyle = '#ffffff';
+        [[-10, 5], [15, -8], [25, 12]].forEach(([dx, dy]) => {
+            ctx.fillRect(sliceX + dx, sliceY + dy, 3, 3);
+        });
+
+        // Title overlay banner
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, W, 44);
+        ctx.fillStyle = '#ffea00';
+        ctx.font = '16px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('PIXEL STACKER', W / 2, 28);
+    }
+
+    drawPixelStackerThumbnail();
+
+    const img = new Image();
+    img.src = 'assets/images/pixel-stacker-thumb.jpg';
+    img.onload = () => {
+        ctx.drawImage(img, 0, 0, W, H);
+    };
+})();
+
+
 // --- Smooth scroll for nav links ---
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {

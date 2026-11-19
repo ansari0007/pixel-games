@@ -46,18 +46,17 @@ html, body {
 }
 
 #game-canvas {
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
     display: block;
     background: #050510;
     box-shadow: 0 0 40px rgba(0, 240, 255, 0.25), 0 0 80px rgba(255, 0, 127, 0.15);
     border: 3px solid rgba(0, 240, 255, 0.4);
     border-radius: 8px;
-    max-width: 98vw;
-    max-height: 94vh;
+    width: 98vw;
+    max-width: 960px;
+    height: auto;
+    max-height: 92vh;
     aspect-ratio: 16 / 9;
     object-fit: contain;
-    transition: border-color 0.3s;
 }
 
 /* --- Top Progress Bar --- */
@@ -343,3 +342,4 @@ html, body {
         bottom: 12px;
     }
 }
+

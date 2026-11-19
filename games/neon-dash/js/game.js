@@ -710,10 +710,6 @@
         }
 
         initEvents() {
-            // Screen resizing
-            window.addEventListener('resize', () => this.resizeCanvas());
-            this.resizeCanvas();
-
             // Keyboard
             window.addEventListener('keydown', (e) => {
                 if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -792,26 +788,6 @@
             });
         }
 
-        resizeCanvas() {
-            // Keep 16:9 virtual canvas cleanly scaled on screen
-            const cont = document.getElementById('game-container');
-            if (!cont) return;
-            const w = cont.clientWidth;
-            const h = cont.clientHeight;
-            const aspect = 16 / 9;
-
-            let finalW = w;
-            let finalH = w / aspect;
-
-            if (finalH > h) {
-                finalH = h;
-                finalW = h * aspect;
-            }
-
-            this.canvas.style.width = `${Math.floor(finalW * 0.98)}px`;
-            this.canvas.style.height = `${Math.floor(finalH * 0.98)}px`;
-        }
-
         onJumpPress() {
             if (this.state === 'READY') {
                 this.state = 'PLAYING';
@@ -886,12 +862,12 @@
             this.player.grounded = false;
             this.audio.playRingHit();
             this.particles.spawnRingShockwave(ring.x, ring.y, '#ff007f');
-            this.triggerScreenShake(4, 0.15);
         }
 
         triggerScreenShake(intensity, duration) {
-            this.shakeIntensity = intensity;
-            this.shakeTimer = duration;
+            // Screen shake disabled for a rock-solid, smooth display
+            this.shakeIntensity = 0;
+            this.shakeTimer = 0;
         }
 
         togglePause() {
@@ -945,6 +921,7 @@
             this.player.trail.length = 0;
             this.jumpBuffered = false;
             this.shakeTimer = 0;
+            this.shakeIntensity = 0;
             this.particles.clear();
             this.coinsCollected = 0;
             this.score = 0;
@@ -991,12 +968,6 @@
 
         // --- Main Update Loop ---
         update(dt) {
-            // Screen shake
-            if (this.shakeTimer > 0) {
-                this.shakeTimer -= dt;
-                if (this.shakeTimer <= 0) this.shakeIntensity = 0;
-            }
-
             this.particles.update(dt);
 
             if (this.state !== 'PLAYING') return;
@@ -1257,13 +1228,7 @@
             const ctx = this.ctx;
             ctx.clearRect(0, 0, this.V_WIDTH, this.V_HEIGHT);
 
-            // Screen shake transform
             ctx.save();
-            if (this.shakeIntensity > 0) {
-                const sx = (Math.random() - 0.5) * this.shakeIntensity;
-                const sy = (Math.random() - 0.5) * this.shakeIntensity;
-                ctx.translate(sx, sy);
-            }
 
             // 1. Draw Synthwave Gradient Background
             this.drawBackground(ctx);
@@ -1756,3 +1721,4 @@
         window.game = new NeonDashGame();
     });
 })();
+

@@ -2680,6 +2680,100 @@
 })();
 
 
+// --- Game Card 22 Thumbnail (Neon Cannon) ---
+(function initCardCanvas22() {
+    const canvas = document.getElementById('card-canvas-22');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    function drawNeonCannonThumbnail() {
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#040510');
+        grad.addColorStop(0.5, '#120b26');
+        grad.addColorStop(1, '#270836');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Ground floor
+        ctx.fillStyle = '#060714';
+        ctx.fillRect(0, H - 36, W, 36);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, H - 36);
+        ctx.lineTo(W, H - 36);
+        ctx.stroke();
+
+        // Cannon Tank at bottom
+        const cx = W / 2;
+        const cy = H - 36;
+        ctx.fillStyle = '#00f0ff';
+        ctx.fillRect(cx - 8, cy - 24, 5, 14);
+        ctx.fillRect(cx + 3, cy - 24, 5, 14);
+        ctx.fillStyle = '#0c1228';
+        ctx.fillRect(cx - 20, cy - 14, 40, 14);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 20, cy - 14, 40, 14);
+
+        // Lasers firing up
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy - 26);
+        ctx.lineTo(cx - 6, 80);
+        ctx.moveTo(cx + 6, cy - 26);
+        ctx.lineTo(cx + 6, 80);
+        ctx.stroke();
+
+        // Bouncing Numbered Asteroids
+        const asteroids = [
+            { x: 130, y: 110, r: 28, hp: '50', color: '#b026ff' },
+            { x: 240, y: 80,  r: 22, hp: '24', color: '#ff007f' },
+            { x: 360, y: 120, r: 18, hp: '8',  color: '#ffea00' }
+        ];
+
+        asteroids.forEach(a => {
+            ctx.fillStyle = '#0a0d24';
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = a.color;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '10px "Press Start 2P"';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(a.hp, a.x, a.y);
+        });
+
+        // Title overlay banner
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, W, 44);
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = '16px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('NEON CANNON', W / 2, 28);
+    }
+
+    drawNeonCannonThumbnail();
+
+    const img = new Image();
+    img.src = 'assets/images/neon-cannon-thumb.jpg';
+    img.onload = () => {
+        ctx.drawImage(img, 0, 0, W, H);
+    };
+})();
+
+
 // --- Smooth scroll for nav links ---
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {

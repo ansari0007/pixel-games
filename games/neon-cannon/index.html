@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Neon Cannon — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" id="back-btn" title="Back to Game Library">
+            ← BACK
+        </a>
+
+        <!-- Top Floating HUD Controls -->
+        <div class="hud-controls" id="hud-controls">
+            <button class="action-btn" id="btn-sound" title="Toggle Sound">🔊 SOUND</button>
+            <button class="action-btn" id="btn-pause" title="Pause Game">⏸ PAUSE</button>
+            <button class="action-btn" id="btn-restart" title="Restart Game">🔄 RESTART</button>
+        </div>
+
+        <!-- In-Game Stats Header -->
+        <div id="top-stats-bar">
+            <div class="stat-pill"><span class="stat-label">SCORE</span> <span id="stat-score" class="stat-val">0</span></div>
+            <div class="stat-pill"><span class="stat-label">WAVE</span> <span id="stat-wave" class="stat-val">1</span></div>
+            <div class="stat-pill"><span class="stat-label">★ COINS</span> <span id="stat-coins" class="stat-val">0</span></div>
+        </div>
+
+        <!-- Active Power-up Timers Banner -->
+        <div id="powerup-timers">
+            <div id="timer-spread" class="powerup-badge hidden">TRIPLE SHOT</div>
+            <div id="timer-rapid" class="powerup-badge hidden">RAPID FIRE</div>
+            <div id="timer-shield" class="powerup-badge hidden">SHIELD ACTIVE</div>
+        </div>
+
+        <!-- Slide / Touch Prompt -->
+        <div id="touch-prompt" class="touch-prompt">
+            <div class="touch-icon">↔️</div>
+            <span>SLIDE THUMB OR MOVE MOUSE / ARROWS TO FIRE</span>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

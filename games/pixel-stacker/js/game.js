@@ -822,3 +822,4 @@
         window.game = new PixelStackerGame();
     });
 })();
+

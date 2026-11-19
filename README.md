@@ -4,7 +4,7 @@ A retro arcade web portal featuring **19 free, browser-based HTML5 pixel games**
 
 ## Features
 
-- **22 Playable Retro Arcade Games** across Action, Arcade, Shooter, Puzzle & Merge, and Classic & Board categories
+- **23 Playable Retro Arcade Games** across Action, Arcade, Shooter, Puzzle & Merge, and Classic & Board categories
 - **Live Search & Category Filters** with keyboard shortcuts (`/` or `Ctrl+K` to search, `Esc` to clear)
 - **Procedural Web Audio SFX** and custom pixel-art canvas visuals
 - **Responsive Design** — playable on desktop, tablet, and mobile
@@ -34,6 +34,7 @@ A retro arcade web portal featuring **19 free, browser-based HTML5 pixel games**
 20. **Neon Dash** — Synthwave geometry rhythm runner with gravity flips & launch pads
 21. **Pixel Stacker** — Synthwave precision tower builder with slice physics & combo chords
 22. **Neon Cannon** — Synthwave physics ball blaster with bouncing numbered asteroids & power-ups
+23. **Cyber Drop** — Synthwave 2048 physics merge puzzle with bouncy circular mechanics
 
 ## Running Locally
 

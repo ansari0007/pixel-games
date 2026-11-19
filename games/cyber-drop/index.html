@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Cyber Drop — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" id="back-btn" title="Back to Game Library">
+            ← BACK
+        </a>
+
+        <!-- Top Floating HUD Controls -->
+        <div class="hud-controls" id="hud-controls">
+            <button class="action-btn" id="btn-sound" title="Toggle Sound">🔊 SOUND</button>
+            <button class="action-btn" id="btn-pause" title="Pause Game">⏸ PAUSE</button>
+            <button class="action-btn" id="btn-restart" title="Restart Game">🔄 RESTART</button>
+        </div>
+
+        <!-- In-Game Stats Header -->
+        <div id="top-stats-bar">
+            <div class="stat-pill"><span class="stat-label">SCORE</span> <span id="stat-score" class="stat-val">0</span></div>
+            <div class="stat-pill"><span class="stat-label">BEST</span> <span id="stat-best" class="stat-val">0</span></div>
+            <div class="stat-pill next-preview-pill">
+                <span class="stat-label">NEXT:</span>
+                <span id="next-orb-preview" class="orb-preview-dot"></span>
+            </div>
+        </div>
+
+        <!-- Danger Line Warning Banner -->
+        <div id="danger-warning" class="danger-warning hidden">⚠️ DANGER! OVERFLOW RISK ⚠️</div>
+
+        <!-- Touch / Drag Prompt -->
+        <div id="touch-prompt" class="touch-prompt">
+            <div class="touch-icon">👇</div>
+            <span>DRAG TO AIM & RELEASE OR CLICK TO DROP</span>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

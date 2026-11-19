@@ -2774,6 +2774,104 @@
 })();
 
 
+// --- Game Card 23 Thumbnail (Cyber Drop) ---
+(function initCardCanvas23() {
+    const canvas = document.getElementById('card-canvas-23');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    function drawCyberDropThumbnail() {
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#040510');
+        grad.addColorStop(0.5, '#120b28');
+        grad.addColorStop(1, '#240838');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Container outlines
+        const cLeft = 140;
+        const cRight = 340;
+        const cBottom = H - 24;
+        const cTop = 50;
+
+        ctx.fillStyle = 'rgba(8, 12, 32, 0.7)';
+        ctx.fillRect(cLeft, cTop, cRight - cLeft, cBottom - cTop);
+
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cLeft, cTop);
+        ctx.lineTo(cLeft, cBottom);
+        ctx.lineTo(cRight, cBottom);
+        ctx.lineTo(cRight, cTop);
+        ctx.stroke();
+
+        // Dropper at top
+        const dx = W / 2;
+        ctx.fillStyle = '#00f0ff';
+        ctx.beginPath();
+        ctx.moveTo(dx - 8, cTop);
+        ctx.lineTo(dx + 8, cTop);
+        ctx.lineTo(dx, cTop + 10);
+        ctx.fill();
+
+        // Glowing Spheres inside container
+        const orbs = [
+            { x: 190, y: cBottom - 28, r: 24, val: '8', color: '#00f0ff' },
+            { x: 260, y: cBottom - 34, r: 30, val: '16', color: '#39ff14' },
+            { x: 310, y: cBottom - 22, r: 18, val: '4', color: '#b026ff' },
+            { x: 220, y: cBottom - 76, r: 36, val: '32', color: '#ffea00' },
+            { x: 285, y: cBottom - 70, r: 24, val: '8', color: '#00f0ff' },
+            { x: dx,  y: cTop + 24,    r: 14, val: '2', color: '#ff007f' } // Dropping orb
+        ];
+
+        orbs.forEach(o => {
+            ctx.fillStyle = o.color;
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#060714';
+            ctx.font = '9px "Press Start 2P"';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(o.val, o.x, o.y + 1);
+        });
+
+        // Sparks around merging orbs
+        ctx.fillStyle = '#ffffff';
+        [[250, cBottom - 50], [255, cBottom - 60], [245, cBottom - 55]].forEach(([sx, sy]) => {
+            ctx.fillRect(sx, sy, 3, 3);
+        });
+
+        // Title overlay banner
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, W, 44);
+        ctx.fillStyle = '#ff007f';
+        ctx.font = '16px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CYBER DROP', W / 2, 28);
+    }
+
+    drawCyberDropThumbnail();
+
+    const img = new Image();
+    img.src = 'assets/images/cyber-drop-thumb.jpg';
+    img.onload = () => {
+        ctx.drawImage(img, 0, 0, W, H);
+    };
+})();
+
+
 // --- Smooth scroll for nav links ---
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {

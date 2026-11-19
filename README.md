@@ -1,10 +1,10 @@
 # Free Pixel Games
 
-A retro arcade web portal featuring **19 free, browser-based HTML5 pixel games** built with pure HTML5 Canvas, Vanilla JavaScript, CSS3, and Web Audio API — no frameworks, no downloads, and instant play.
+A retro arcade web portal featuring **24 free, browser-based HTML5 pixel games** built with pure HTML5 Canvas, Vanilla JavaScript, CSS3, and Web Audio API — no frameworks, no downloads, and instant play.
 
 ## Features
 
-- **23 Playable Retro Arcade Games** across Action, Arcade, Shooter, Puzzle & Merge, and Classic & Board categories
+- **24 Playable Retro Arcade Games** across Action, Arcade, Shooter, Puzzle & Merge, and Classic & Board categories
 - **Live Search & Category Filters** with keyboard shortcuts (`/` or `Ctrl+K` to search, `Esc` to clear)
 - **Procedural Web Audio SFX** and custom pixel-art canvas visuals
 - **Responsive Design** — playable on desktop, tablet, and mobile
@@ -35,6 +35,7 @@ A retro arcade web portal featuring **19 free, browser-based HTML5 pixel games**
 21. **Pixel Stacker** — Synthwave precision tower builder with slice physics & combo chords
 22. **Neon Cannon** — Synthwave physics ball blaster with bouncing numbered asteroids & power-ups
 23. **Cyber Drop** — Synthwave 2048 physics merge puzzle with bouncy circular mechanics
+24. **Neon Hockey** — Electrifying synthwave air hockey with 1P vs AI & 2P local multiplayer
 
 ## Running Locally
 

@@ -2872,6 +2872,126 @@
 })();
 
 
+// --- Game Card 24 Thumbnail (Neon Hockey) ---
+(function initCardCanvas24() {
+    const canvas = document.getElementById('card-canvas-24');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const W = canvas.width;  // 480
+    const H = canvas.height; // 270
+
+    function drawNeonHockeyThumbnail() {
+        // Deep space retro gradient
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0a0218');
+        bg.addColorStop(1, '#03010b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Grid lines
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < W; x += 30) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, H);
+            ctx.stroke();
+        }
+        for (let y = 0; y < H; y += 30) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+        }
+
+        // Table Arena Outline
+        const tLeft = 80;
+        const tRight = W - 80;
+        const tTop = 30;
+        const tBottom = H - 30;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(tLeft, tTop, tRight - tLeft, tBottom - tTop);
+
+        // Center line & circle
+        ctx.strokeStyle = 'rgba(255, 230, 0, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, tTop);
+        ctx.lineTo(W / 2, tBottom);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, 45, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Goals
+        ctx.strokeStyle = '#ff007f';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(tLeft - 18, H / 2 - 40, 18, 80);
+
+        ctx.strokeStyle = '#00f0ff';
+        ctx.strokeRect(tRight, H / 2 - 40, 18, 80);
+
+        // Left Mallet (Magenta)
+        ctx.fillStyle = '#ff007f';
+        ctx.beginPath();
+        ctx.arc(tLeft + 60, H / 2 - 20, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(tLeft + 60, H / 2 - 20, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Right Mallet (Cyan)
+        ctx.fillStyle = '#00f0ff';
+        ctx.beginPath();
+        ctx.arc(tRight - 65, H / 2 + 25, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(tRight - 65, H / 2 + 25, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Puck with motion streak
+        ctx.fillStyle = 'rgba(255, 230, 0, 0.4)';
+        ctx.beginPath();
+        ctx.arc(W / 2 - 40, H / 2 - 10, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffe600';
+        ctx.beginPath();
+        ctx.arc(W / 2 - 20, H / 2 - 5, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spark particles
+        ctx.fillStyle = '#ffffff';
+        [[W / 2 - 15, H / 2 - 15], [W / 2 - 25, H / 2 + 10], [W / 2 - 5, H / 2 - 20]].forEach(([sx, sy]) => {
+            ctx.fillRect(sx, sy, 3, 3);
+        });
+
+        // Title Overlay Banner
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(0, 0, W, 44);
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = '16px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('NEON HOCKEY', W / 2, 28);
+    }
+
+    drawNeonHockeyThumbnail();
+
+    const img = new Image();
+    img.src = 'assets/images/neon-hockey-thumb.jpg';
+    img.onload = () => {
+        ctx.drawImage(img, 0, 0, W, H);
+    };
+})();
+
+
 // --- Smooth scroll for nav links ---
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {

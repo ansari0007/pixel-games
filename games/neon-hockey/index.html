@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Neon Hockey — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main Game Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" id="back-btn" title="Back to Game Library">
+            ← BACK
+        </a>
+
+        <!-- Top Floating HUD Controls -->
+        <div class="hud-controls" id="hud-controls">
+            <button class="action-btn" id="btn-sound" title="Toggle Sound">🔊 SOUND</button>
+            <button class="action-btn" id="btn-pause" title="Pause Game">⏸ PAUSE</button>
+            <button class="action-btn" id="btn-mode" title="Switch 1P vs AI / 2P Local">👥 1P VS AI</button>
+            <button class="action-btn" id="btn-diff" title="Change AI Difficulty">⚡ AI: PRO</button>
+            <button class="action-btn" id="btn-restart" title="Restart Match">🔄 RESET</button>
+        </div>
+
+        <!-- In-Game Scoreboard HUD -->
+        <div id="scoreboard-bar">
+            <div class="score-card p2-card">
+                <span class="player-tag" id="p2-name">AI (RED)</span>
+                <span class="score-val" id="p2-score">0</span>
+            </div>
+            <div class="target-card">
+                <span class="target-label">FIRST TO</span>
+                <span class="target-val" id="target-score">7</span>
+            </div>
+            <div class="score-card p1-card">
+                <span class="player-tag" id="p1-name">YOU (CYAN)</span>
+                <span class="score-val" id="p1-score">0</span>
+            </div>
+        </div>
+
+        <!-- Touch Drag Prompt (Mobile) -->
+        <div id="touch-prompt" class="touch-prompt">
+            <div class="touch-icon">🕹️</div>
+            <span id="prompt-text">DRAG TO HIT THE PUCK • DEFEND YOUR GOAL!</span>
+        </div>
+
+        <!-- Goal Banner Overlay -->
+        <div id="goal-banner" class="goal-banner hidden">
+            <div class="goal-text" id="goal-text">GOAL!</div>
+            <div class="goal-subtext" id="goal-subtext">POINT SCORED!</div>
+        </div>
+
+        <!-- Game Over / Victory Modal -->
+        <div id="game-over-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h2 id="modal-title" class="victory-title">VICTORY!</h2>
+                <p id="modal-subtitle">CYAN CHAMPION OF THE ARENA</p>
+                <div class="modal-scores">
+                    <div class="final-score-box cyan-box">
+                        <span class="final-player-name" id="final-p1-label">PLAYER 1</span>
+                        <span class="final-score-val" id="final-p1-score">7</span>
+                    </div>
+                    <div class="final-vs">VS</div>
+                    <div class="final-score-box magenta-box">
+                        <span class="final-player-name" id="final-p2-label">AI BOT</span>
+                        <span class="final-score-val" id="final-p2-score">4</span>
+                    </div>
+                </div>
+                <div class="match-stats">
+                    <div class="stat-row"><span>MAX PUCK SPEED:</span> <span id="stat-max-speed">0 MPH</span></div>
+                    <div class="stat-row"><span>TOTAL SHOTS:</span> <span id="stat-total-hits">0</span></div>
+                    <div class="stat-row"><span>MATCH TIME:</span> <span id="stat-match-time">00:00</span></div>
+                </div>
+                <button class="play-again-btn" id="btn-play-again">PLAY REMATCH ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

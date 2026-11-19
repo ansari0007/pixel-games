@@ -1,0 +1,112 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+body {
+    background: radial-gradient(circle at center, #13062b 0%, #060212 70%, #000000 100%);
+    font-family: 'Press Start 2P', monospace, sans-serif;
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.back-btn {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-size: 8px;
+    font-family: inherit;
+    color: #ffe600;
+    background: rgba(8, 4, 25, 0.9);
+    border: 2px solid #ffe600;
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-decoration: none;
+    box-shadow: 0 0 10px rgba(255, 230, 0, 0.3);
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.back-btn:hover {
+    background: #ffe600;
+    color: #060212;
+    box-shadow: 0 0 15px #ffe600;
+}
+
+.game-header {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.game-title {
+    font-size: 16px;
+    color: #ffe600;
+    text-shadow: 0 0 10px #ffe600;
+    margin-bottom: 10px;
+}
+
+.stats-bar {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.stat-pill {
+    background: rgba(22, 9, 52, 0.85);
+    border: 2px solid rgba(255, 230, 0, 0.4);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 7px;
+}
+
+.stat-pill .label { color: #ffe600; font-size: 6px; }
+.stat-pill .val { color: #ffffff; margin-left: 4px; }
+
+#catcher-canvas {
+    aspect-ratio: 400 / 600;
+    max-width: 95vw;
+    max-height: 75vh;
+    width: auto;
+    height: auto;
+    background: #090217;
+    border: 3px solid #ffe600;
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(255, 230, 0, 0.35), 0 0 60px rgba(0, 240, 255, 0.2);
+    display: block;
+    cursor: grab;
+}
+
+#catcher-canvas:active {
+    cursor: grabbing;
+}
+
+.instructions {
+    margin-top: 12px;
+    font-size: 7px;
+    color: #8beeff;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 600px) {
+    .game-title { font-size: 12px; }
+    .instructions { font-size: 5.5px; }
+    .back-btn { top: 8px; left: 8px; }
+}

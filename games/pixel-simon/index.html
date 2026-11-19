@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pixel Simon — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
+
+        <!-- Header -->
+        <header class="game-header">
+            <h1 class="game-title">PIXEL SIMON</h1>
+            <p class="game-subtitle">Repeat the sequence of light & sound!</p>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-pill"><span class="label">LEVEL:</span> <span id="level" class="val">1</span></div>
+            <div class="stat-pill"><span class="label">BEST:</span> <span id="best-score" class="val">0</span></div>
+            <button id="btn-start" class="btn-start">START</button>
+        </div>
+
+        <!-- Simon Circular / 4-Quadrant Board -->
+        <div class="simon-board">
+            <button class="pad green" data-color="green" aria-label="Green pad"></button>
+            <button class="pad red" data-color="red" aria-label="Red pad"></button>
+            <button class="pad yellow" data-color="yellow" aria-label="Yellow pad"></button>
+            <button class="pad blue" data-color="blue" aria-label="Blue pad"></button>
+            <div class="center-hub">
+                <span id="hub-text">TAP START</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

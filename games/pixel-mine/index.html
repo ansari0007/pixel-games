@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pixel Mine — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
+
+        <!-- Header -->
+        <header class="game-header">
+            <h1 class="game-title">PIXEL MINE</h1>
+            <p class="game-subtitle">Mini 8x8 Retro Minesweeper</p>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-pill"><span class="label">MINES:</span> <span id="mines-left" class="val">10</span></div>
+            <button id="btn-flag-mode" class="btn-flag-mode">🚩 DIG</button>
+            <button id="btn-restart" class="btn-restart">🔄 RESET</button>
+        </div>
+
+        <!-- 8x8 Board -->
+        <div id="board" class="board"></div>
+
+        <!-- Status Message -->
+        <div id="status-msg" class="status-msg">FIND ALL 10 MINES!</div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

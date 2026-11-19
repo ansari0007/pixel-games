@@ -1,0 +1,78 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+body {
+    background: radial-gradient(circle at center, #0f082e 0%, #060214 70%, #000000 100%);
+    font-family: 'Press Start 2P', monospace, sans-serif;
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.back-btn {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-size: 8px;
+    font-family: inherit;
+    color: #00f0ff;
+    background: rgba(8, 4, 25, 0.9);
+    border: 2px solid #00f0ff;
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-decoration: none;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.back-btn:hover {
+    background: #00f0ff;
+    color: #060212;
+    box-shadow: 0 0 15px #00f0ff;
+}
+
+#flap-canvas {
+    aspect-ratio: 400 / 600;
+    max-width: 95vw;
+    max-height: 82vh;
+    width: auto;
+    height: auto;
+    background: #0b021a;
+    border: 3px solid #ffe600;
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(255, 230, 0, 0.35), 0 0 60px rgba(0, 240, 255, 0.2);
+    display: block;
+    cursor: pointer;
+}
+
+.touch-prompt {
+    margin-top: 12px;
+    font-size: 8px;
+    color: #ffe600;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 480px) {
+    .touch-prompt { font-size: 6px; }
+    .back-btn { top: 8px; left: 8px; }
+}

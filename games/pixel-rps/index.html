@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pixel RPS — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
+
+        <!-- Header -->
+        <header class="game-header">
+            <h1 class="game-title">PIXEL RPS</h1>
+            <p class="game-subtitle">Rock • Paper • Scissors Arcade</p>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-pill"><span class="label">STREAK:</span> <span id="streak" class="val">0</span></div>
+            <div class="stat-pill"><span class="label">WINS:</span> <span id="wins" class="val">0</span></div>
+            <div class="stat-pill"><span class="label">BEST:</span> <span id="best-streak" class="val">0</span></div>
+        </div>
+
+        <!-- Arena Battle Display -->
+        <div class="arena">
+            <div class="fighter player-side">
+                <span class="fighter-label">YOU</span>
+                <div class="fighter-icon" id="player-hand">❓</div>
+            </div>
+            <div class="vs-text">VS</div>
+            <div class="fighter cpu-side">
+                <span class="fighter-label">CPU</span>
+                <div class="fighter-icon" id="cpu-hand">❓</div>
+            </div>
+        </div>
+
+        <!-- Result Banner -->
+        <div class="result-banner" id="result-banner">CHOOSE YOUR WEAPON!</div>
+
+        <!-- Weapon Choice Buttons -->
+        <div class="choices-row">
+            <button class="choice-btn" data-choice="rock">
+                <span class="choice-icon">🪨</span>
+                <span class="choice-label">ROCK</span>
+            </button>
+            <button class="choice-btn" data-choice="paper">
+                <span class="choice-icon">📄</span>
+                <span class="choice-label">PAPER</span>
+            </button>
+            <button class="choice-btn" data-choice="scissors">
+                <span class="choice-icon">✂️</span>
+                <span class="choice-label">SCISSORS</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

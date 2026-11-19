@@ -2992,6 +2992,428 @@
 })();
 
 
+// --- Game Card 25 Thumbnail (Tic-Tac-Toe) ---
+(function initCardCanvas25() {
+    const canvas = document.getElementById('card-canvas-25');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#0a0319';
+    ctx.fillRect(0, 0, W, H);
+
+    // 3x3 Grid lines
+    ctx.strokeStyle = '#00f0ff';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(190, 50); ctx.lineTo(190, 230);
+    ctx.moveTo(290, 50); ctx.lineTo(290, 230);
+    ctx.moveTo(100, 110); ctx.lineTo(380, 110);
+    ctx.moveTo(100, 170); ctx.lineTo(380, 170);
+    ctx.stroke();
+
+    // X's and O's
+    ctx.font = '32px "Press Start 2P", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#00f0ff'; ctx.fillText('X', 145, 80);
+    ctx.fillStyle = '#ff007f'; ctx.fillText('O', 240, 80);
+    ctx.fillStyle = '#00f0ff'; ctx.fillText('X', 240, 140);
+    ctx.fillStyle = '#ff007f'; ctx.fillText('O', 145, 200);
+    ctx.fillStyle = '#00f0ff'; ctx.fillText('X', 335, 200);
+
+    // Winning slash
+    ctx.strokeStyle = '#ffe600';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(120, 60); ctx.lineTo(360, 220);
+    ctx.stroke();
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#ffe600';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.fillText('TIC-TAC-TOE', W / 2, 25);
+})();
+
+
+// --- Game Card 26 Thumbnail (Pixel Mole) ---
+(function initCardCanvas26() {
+    const canvas = document.getElementById('card-canvas-26');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#0d0420';
+    ctx.fillRect(0, 0, W, H);
+
+    // 3 Holes
+    ctx.fillStyle = '#14062e';
+    ctx.strokeStyle = '#ff007f';
+    ctx.lineWidth = 3;
+    [[120, 160], [240, 140], [360, 160]].forEach(([hx, hy]) => {
+        ctx.beginPath();
+        ctx.ellipse(hx, hy + 20, 45, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    });
+
+    // Mole popping out of center hole
+    ctx.fillStyle = '#8B4513';
+    ctx.fillRect(215, 85, 50, 65);
+    ctx.fillStyle = '#ffe600';
+    ctx.fillRect(222, 95, 8, 8); ctx.fillRect(250, 95, 8, 8); // Eyes
+    ctx.fillStyle = '#ff5599';
+    ctx.fillRect(235, 115, 10, 8); // Nose
+
+    // Golden mole on left
+    ctx.fillStyle = '#ffe600';
+    ctx.fillRect(98, 115, 44, 55);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(106, 125, 6, 6); ctx.fillRect(128, 125, 6, 6);
+
+    // Mallet hitting center mole
+    ctx.fillStyle = '#00f0ff';
+    ctx.fillRect(265, 55, 35, 20);
+    ctx.fillStyle = '#888';
+    ctx.fillRect(285, 30, 8, 30);
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#ff007f';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PIXEL MOLE', W / 2, 25);
+})();
+
+
+// --- Game Card 27 Thumbnail (Pixel Flip) ---
+(function initCardCanvas27() {
+    const canvas = document.getElementById('card-canvas-27');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#090317';
+    ctx.fillRect(0, 0, W, H);
+
+    // 4 Cards preview
+    const cards = [
+        { x: 90, y: 80, text: '🍒', flipped: true },
+        { x: 175, y: 80, text: '?', flipped: false },
+        { x: 260, y: 80, text: '🍒', flipped: true },
+        { x: 345, y: 80, text: '💎', flipped: true }
+    ];
+
+    cards.forEach(c => {
+        ctx.fillStyle = c.flipped ? '#1d0b3b' : '#14062a';
+        ctx.strokeStyle = c.flipped ? '#00f0ff' : '#ffe600';
+        ctx.lineWidth = 3;
+        ctx.fillRect(c.x, c.y, 65, 85);
+        ctx.strokeRect(c.x, c.y, 65, 85);
+
+        ctx.font = '24px "Press Start 2P", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(c.text, c.x + 32, c.y + 44);
+    });
+
+    // Sparks around the matching cherries
+    ctx.fillStyle = '#ffe600';
+    [[110, 65], [300, 65], [150, 175], [270, 175]].forEach(([sx, sy]) => {
+        ctx.fillRect(sx, sy, 4, 4);
+    });
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#00f0ff';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.fillText('PIXEL FLIP', W / 2, 25);
+})();
+
+
+// --- Game Card 28 Thumbnail (Retro Pong) ---
+(function initCardCanvas28() {
+    const canvas = document.getElementById('card-canvas-28');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#04010a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Center dotted line
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.moveTo(W / 2, 45); ctx.lineTo(W / 2, H); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Scores
+    ctx.font = '22px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#00f0ff'; ctx.fillText('3', W / 4, 80);
+    ctx.fillStyle = '#ff007f'; ctx.fillText('2', (W / 4) * 3, 80);
+
+    // Left Paddle (Player Cyan)
+    ctx.fillStyle = '#00f0ff';
+    ctx.fillRect(40, 120, 12, 60);
+
+    // Right Paddle (CPU Pink)
+    ctx.fillStyle = '#ff007f';
+    ctx.fillRect(W - 52, 100, 12, 60);
+
+    // Ball with motion trail
+    ctx.fillStyle = 'rgba(255,230,0,0.3)'; ctx.fillRect(200, 142, 12, 12);
+    ctx.fillStyle = 'rgba(255,230,0,0.6)'; ctx.fillRect(220, 145, 12, 12);
+    ctx.fillStyle = '#ffe600'; ctx.fillRect(240, 148, 12, 12);
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#ffe600';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.fillText('RETRO PONG', W / 2, 25);
+})();
+
+
+// --- Game Card 29 Thumbnail (Pixel Flap) ---
+(function initCardCanvas29() {
+    const canvas = document.getElementById('card-canvas-29');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#0b031d';
+    ctx.fillRect(0, 0, W, H);
+
+    // Green Pipes
+    ctx.fillStyle = '#00ff88';
+    ctx.strokeStyle = '#024d26';
+    ctx.lineWidth = 3;
+
+    // Pipe 1
+    ctx.fillRect(120, 45, 45, 70); ctx.strokeRect(120, 45, 45, 70);
+    ctx.fillRect(120, 190, 45, 80); ctx.strokeRect(120, 190, 45, 80);
+
+    // Pipe 2
+    ctx.fillRect(320, 45, 45, 110); ctx.strokeRect(320, 45, 45, 110);
+    ctx.fillRect(320, 230, 45, 40); ctx.strokeRect(320, 230, 45, 40);
+
+    // Yellow Bird
+    ctx.fillStyle = '#ffe600';
+    ctx.fillRect(200, 135, 26, 20);
+    ctx.fillStyle = '#ff7700';
+    ctx.fillRect(195, 140, 10, 8); // Wing
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(218, 138, 6, 6); // Eye
+    ctx.fillStyle = '#ff3300';
+    ctx.fillRect(224, 145, 8, 6); // Beak
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#00ff88';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PIXEL FLAP', W / 2, 25);
+})();
+
+
+// --- Game Card 30 Thumbnail (Classic Snake) ---
+(function initCardCanvas30() {
+    const canvas = document.getElementById('card-canvas-30');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#030f08';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(0,255,136,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 18) {
+        ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 40; y < H; y += 18) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Snake Body
+    const body = [
+        [240, 130], [222, 130], [204, 130], [186, 130],
+        [186, 148], [186, 166], [168, 166], [150, 166]
+    ];
+    body.forEach(([bx, by], idx) => {
+        ctx.fillStyle = idx === 0 ? '#00f0ff' : '#00ff88';
+        ctx.fillRect(bx + 1, by + 1, 16, 16);
+    });
+
+    // Apple
+    ctx.fillStyle = '#ff0055';
+    ctx.fillRect(312 + 1, 130 + 1, 16, 16);
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#00ff88';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('CLASSIC SNAKE', W / 2, 25);
+})();
+
+
+// --- Game Card 31 Thumbnail (Pixel RPS) ---
+(function initCardCanvas31() {
+    const canvas = document.getElementById('card-canvas-31');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#10031c';
+    ctx.fillRect(0, 0, W, H);
+
+    // Rock Icon on Left
+    ctx.font = '50px "Press Start 2P", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🪨', 140, 140);
+
+    // Scissors on Right
+    ctx.fillText('✂️', 340, 140);
+
+    // VS in center
+    ctx.font = '16px "Press Start 2P", monospace';
+    ctx.fillStyle = '#ffe600';
+    ctx.fillText('VS', W / 2, 140);
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#ff007f';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.fillText('PIXEL RPS', W / 2, 25);
+})();
+
+
+// --- Game Card 32 Thumbnail (Pixel Simon) ---
+(function initCardCanvas32() {
+    const canvas = document.getElementById('card-canvas-32');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#070214';
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = W / 2, cy = 145, r = 70;
+
+    // Simon Quadrants
+    ctx.fillStyle = '#00ff66'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, Math.PI, Math.PI * 1.5); ctx.fill();
+    ctx.fillStyle = '#ff0055'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, Math.PI * 1.5, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffe600'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, Math.PI * 0.5, Math.PI); ctx.fill();
+    ctx.fillStyle = '#0099ff'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, 0, Math.PI * 0.5); ctx.fill();
+
+    // Center disk
+    ctx.fillStyle = '#080214';
+    ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#ffe600';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('PIXEL SIMON', W / 2, 26);
+})();
+
+
+// --- Game Card 33 Thumbnail (Coin Catcher) ---
+(function initCardCanvas33() {
+    const canvas = document.getElementById('card-canvas-33');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#070215';
+    ctx.fillRect(0, 0, W, H);
+
+    // Basket at bottom
+    ctx.fillStyle = '#00f0ff';
+    ctx.fillRect(W / 2 - 40, H - 45, 80, 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(W / 2 - 36, H - 43, 72, 4);
+
+    // Falling coins
+    ctx.fillStyle = '#ffe600';
+    [[150, 90], [220, 140], [280, 80]].forEach(([cx, cy]) => {
+        ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a66a00';
+        ctx.font = '10px "Press Start 2P", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('$', cx, cy);
+        ctx.fillStyle = '#ffe600';
+    });
+
+    // Falling Bomb
+    ctx.font = '20px "Press Start 2P", monospace';
+    ctx.fillText('💣', 320, 150);
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#ffe600';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('COIN CATCHER', W / 2, 26);
+})();
+
+
+// --- Game Card 34 Thumbnail (Pixel Mine) ---
+(function initCardCanvas34() {
+    const canvas = document.getElementById('card-canvas-34');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    ctx.fillStyle = '#0e0417';
+    ctx.fillRect(0, 0, W, H);
+
+    // 4x3 mini grid sample
+    const gridSample = [
+        ['1', '🚩', '1'],
+        ['1', '2', '2'],
+        ['💣', '1', ' ']
+    ];
+
+    gridSample.forEach((row, r) => {
+        row.forEach((val, c) => {
+            const gx = W / 2 - 75 + c * 50;
+            const gy = 70 + r * 45;
+
+            ctx.fillStyle = val === ' ' ? '#150626' : '#260d3d';
+            ctx.strokeStyle = '#4a1975';
+            ctx.fillRect(gx, gy, 44, 40);
+            ctx.strokeRect(gx, gy, 44, 40);
+
+            ctx.font = '14px "Press Start 2P", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = val === '1' ? '#00f0ff' : (val === '2' ? '#00ff66' : '#ffffff');
+            ctx.fillText(val, gx + 22, gy + 20);
+        });
+    });
+
+    // Title
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = '#ff5500';
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('PIXEL MINE', W / 2, 26);
+})();
+
+
 // --- Smooth scroll for nav links ---
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {

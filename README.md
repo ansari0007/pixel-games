@@ -1,10 +1,11 @@
 # Free Pixel Games
 
-A retro arcade web portal featuring **24 free, browser-based HTML5 pixel games** built with pure HTML5 Canvas, Vanilla JavaScript, CSS3, and Web Audio API — no frameworks, no downloads, and instant play.
+A retro arcade web portal featuring **34 free, browser-based HTML5 pixel games** built with pure HTML5 Canvas, Vanilla JavaScript, CSS3, and Web Audio API — no frameworks, no downloads, and instant play.
 
 ## Features
 
-- **24 Playable Retro Arcade Games** across Action, Arcade, Shooter, Puzzle & Merge, and Classic & Board categories
+- **34 Playable Retro Arcade Games** across Action, Arcade, Shooter, Puzzle & Merge, and Classic & Board categories
+- **Beginner-Friendly Source Code** with in-depth educational comments throughout every script for new learners
 - **Live Search & Category Filters** with keyboard shortcuts (`/` or `Ctrl+K` to search, `Esc` to clear)
 - **Procedural Web Audio SFX** and custom pixel-art canvas visuals
 - **Responsive Design** — playable on desktop, tablet, and mobile
@@ -36,6 +37,16 @@ A retro arcade web portal featuring **24 free, browser-based HTML5 pixel games**
 22. **Neon Cannon** — Synthwave physics ball blaster with bouncing numbered asteroids & power-ups
 23. **Cyber Drop** — Synthwave 2048 physics merge puzzle with bouncy circular mechanics
 24. **Neon Hockey** — Electrifying synthwave air hockey with 1P vs AI & 2P local multiplayer
+25. **Tic-Tac-Toe** — Classic 3x3 grid duel vs smart CPU or 2P local
+26. **Pixel Mole** — Whack-a-Mole reaction arcade with golden bonus moles
+27. **Pixel Flip** — 4x4 card memory match puzzle with 8 icon pairs
+28. **Retro Pong** — 1972 arcade table tennis with paddle physics and computer opponent
+29. **Pixel Flap** — Flappy bird obstacle navigator with jump physics and pipe obstacles
+30. **Classic Snake** — Nokia-style grid snake eating glowing apples with self-collision
+31. **Pixel RPS** — Rock Paper Scissors duel with animated battles and win streak tracking
+32. **Pixel Simon** — 4-quadrant color & sound memory sequence repeater
+33. **Coin Catcher** — Basket catching falling golden coins while dodging bombs
+34. **Pixel Mine** — 8x8 Mini Minesweeper with flag mode and recursive flood-fill digging
 
 ## Running Locally
 

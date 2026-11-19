@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Classic Snake — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
+
+        <!-- Header -->
+        <header class="game-header">
+            <h1 class="game-title">CLASSIC SNAKE</h1>
+            <div class="stats-bar">
+                <div class="stat-pill"><span class="label">SCORE:</span> <span id="score" class="val">0</span></div>
+                <div class="stat-pill"><span class="label">BEST:</span> <span id="high-score" class="val">0</span></div>
+                <button id="btn-restart" class="btn-restart">🔄 RESET</button>
+            </div>
+        </header>
+
+        <!-- Canvas -->
+        <canvas id="snake-canvas" width="400" height="400"></canvas>
+
+        <!-- Mobile Touch D-Pad Controls -->
+        <div class="dpad" id="dpad">
+            <button class="dpad-btn up" id="dpad-up">▲</button>
+            <div class="dpad-middle">
+                <button class="dpad-btn left" id="dpad-left">◀</button>
+                <button class="dpad-btn right" id="dpad-right">▶</button>
+            </div>
+            <button class="dpad-btn down" id="dpad-down">▼</button>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

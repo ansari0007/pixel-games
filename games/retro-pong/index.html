@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Retro Pong — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
+
+        <!-- Controls HUD -->
+        <div class="hud-bar">
+            <span class="game-title">RETRO PONG</span>
+            <button id="btn-restart" class="btn-hud">🔄 RESET</button>
+        </div>
+
+        <!-- Canvas -->
+        <canvas id="pong-canvas" width="640" height="400"></canvas>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <span>🖱️ MOUSE / TOUCH OR ⬆️ ⬇️ ARROWS TO MOVE PADDLE</span>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

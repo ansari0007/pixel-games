@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Memory Match — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
+
+        <!-- Header -->
+        <header class="game-header">
+            <h1 class="game-title">PIXEL FLIP</h1>
+            <p class="game-subtitle">Memory Card Matching Arcade</p>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-pill"><span class="label">MOVES:</span> <span id="moves" class="val">0</span></div>
+            <div class="stat-pill"><span class="label">PAIRS:</span> <span id="pairs" class="val">0 / 8</span></div>
+            <button id="btn-restart" class="btn-restart">🔄 RESET</button>
+        </div>
+
+        <!-- 4x4 Cards Grid -->
+        <div class="cards-grid" id="cards-grid"></div>
+
+        <!-- Win Overlay -->
+        <div id="win-banner" class="win-banner hidden">
+            <div class="win-text">🎉 ALL MATCHED!</div>
+            <div id="win-subtext" class="win-subtext">Completed in 16 moves</div>
+            <button id="btn-play-again" class="btn-play-again">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

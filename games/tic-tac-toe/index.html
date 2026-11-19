@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Tic-Tac-Toe — Free Pixel Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Floating Back Button -->
+        <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
+
+        <!-- Header Section -->
+        <header class="game-header">
+            <h1 class="game-title">TIC-TAC-TOE</h1>
+            <p class="game-subtitle">Classic 3x3 Grid Battle</p>
+        </header>
+
+        <!-- Mode Selector & Controls -->
+        <div class="controls-bar">
+            <button id="btn-mode" class="control-btn" title="Switch Mode">👥 VS CPU</button>
+            <button id="btn-restart" class="control-btn" title="Restart Match">🔄 RESTART</button>
+        </div>
+
+        <!-- Turn & Status Indicator -->
+        <div id="status-display" class="status-display">PLAYER X'S TURN</div>
+
+        <!-- 3x3 Game Board -->
+        <div id="board" class="board">
+            <button class="cell" data-index="0" aria-label="Cell 0"></button>
+            <button class="cell" data-index="1" aria-label="Cell 1"></button>
+            <button class="cell" data-index="2" aria-label="Cell 2"></button>
+            <button class="cell" data-index="3" aria-label="Cell 3"></button>
+            <button class="cell" data-index="4" aria-label="Cell 4"></button>
+            <button class="cell" data-index="5" aria-label="Cell 5"></button>
+            <button class="cell" data-index="6" aria-label="Cell 6"></button>
+            <button class="cell" data-index="7" aria-label="Cell 7"></button>
+            <button class="cell" data-index="8" aria-label="Cell 8"></button>
+        </div>
+
+        <!-- Scoreboard Footer -->
+        <div class="score-board">
+            <div class="score-card p1-card">
+                <span class="label">PLAYER X</span>
+                <span id="score-x" class="val">0</span>
+            </div>
+            <div class="score-card tie-card">
+                <span class="label">TIES</span>
+                <span id="score-ties" class="val">0</span>
+            </div>
+            <div class="score-card p2-card">
+                <span id="p2-label" class="label">CPU (O)</span>
+                <span id="score-o" class="val">0</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+</body>
+</html>

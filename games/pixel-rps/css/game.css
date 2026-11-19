@@ -1,0 +1,232 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background: radial-gradient(circle at center, #1b072c 0%, #090214 70%, #020006 100%);
+    font-family: 'Press Start 2P', monospace, sans-serif;
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(14, 5, 30, 0.9);
+    border: 3px solid #ff007f;
+    border-radius: 16px;
+    box-shadow: 0 0 30px rgba(255, 0, 127, 0.35), 0 0 60px rgba(0, 240, 255, 0.2);
+}
+
+.back-btn {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    font-size: 8px;
+    font-family: inherit;
+    color: #ff007f;
+    background: rgba(8, 4, 25, 0.9);
+    border: 2px solid #ff007f;
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-decoration: none;
+    box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+    transition: all 0.2s ease;
+}
+
+.back-btn:hover {
+    background: #ff007f;
+    color: #ffffff;
+    box-shadow: 0 0 15px #ff007f;
+}
+
+.game-header {
+    text-align: center;
+    margin-top: 18px;
+    margin-bottom: 14px;
+}
+
+.game-title {
+    font-size: 18px;
+    color: #ff007f;
+    text-shadow: 0 0 10px #ff007f, 0 0 20px #ffe600;
+    margin-bottom: 6px;
+}
+
+.game-subtitle {
+    font-size: 7px;
+    color: #bfa8e6;
+}
+
+.stats-bar {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.stat-pill {
+    flex: 1;
+    background: rgba(24, 8, 52, 0.8);
+    border: 2px solid rgba(0, 240, 255, 0.4);
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+}
+
+.stat-pill .label {
+    color: #8beeff;
+    font-size: 6px;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.stat-pill .val {
+    color: #ffe600;
+    font-size: 12px;
+    text-shadow: 0 0 6px #ffe600;
+}
+
+/* Arena Display */
+.arena {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    background: #090317;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 18px 10px;
+    margin-bottom: 18px;
+}
+
+.fighter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.fighter-label {
+    font-size: 8px;
+    color: #aaa;
+}
+
+.fighter-icon {
+    font-size: 44px;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #170733;
+    border: 2px solid #00f0ff;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+    transition: transform 0.2s ease;
+}
+
+.cpu-side .fighter-icon {
+    border-color: #ff007f;
+    box-shadow: 0 0 12px rgba(255, 0, 127, 0.3);
+}
+
+.vs-text {
+    font-size: 14px;
+    color: #ffe600;
+    text-shadow: 0 0 10px #ffe600;
+}
+
+/* Result Banner */
+.result-banner {
+    font-size: 10px;
+    color: #ffffff;
+    min-height: 24px;
+    text-align: center;
+    margin-bottom: 22px;
+    letter-spacing: 0.5px;
+}
+
+.result-banner.win {
+    color: #00ff88;
+    text-shadow: 0 0 12px #00ff88;
+}
+
+.result-banner.lose {
+    color: #ff0055;
+    text-shadow: 0 0 12px #ff0055;
+}
+
+.result-banner.tie {
+    color: #ffe600;
+    text-shadow: 0 0 12px #ffe600;
+}
+
+/* Choices Row */
+.choices-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    justify-content: center;
+}
+
+.choice-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 6px;
+    background: #170733;
+    border: 2px solid #00f0ff;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    transition: all 0.15s ease;
+}
+
+.choice-btn:hover {
+    background: #00f0ff;
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px #00f0ff;
+}
+
+.choice-btn:hover .choice-label {
+    color: #050212;
+}
+
+.choice-icon {
+    font-size: 26px;
+}
+
+.choice-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #00f0ff;
+}
+
+@media (max-width: 480px) {
+    #game-container {
+        width: 95vw;
+        padding: 16px 12px;
+    }
+    .fighter-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 32px;
+    }
+}

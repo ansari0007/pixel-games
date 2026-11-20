@@ -339,3 +339,4 @@
     requestAnimationFrame(gameLoop);
 
 })();
+

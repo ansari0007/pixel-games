@@ -213,3 +213,4 @@
     btnStart.addEventListener('click', startGame);
 
 })();
+

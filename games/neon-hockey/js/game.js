@@ -906,6 +906,13 @@
         const secs = (totalSeconds % 60).toString().padStart(2, '0');
         statMatchTime.textContent = `${mins}:${secs}`;
 
+        // Save persistent Career Wins & award ArcadeCore Coins/XP
+        if (p1Won) {
+            const prevWins = parseInt(localStorage.getItem('neon_hockey_wins'), 10) || 0;
+            localStorage.setItem('neon_hockey_wins', String(prevWins + 1));
+        }
+        if (window.ArcadeCore) window.ArcadeCore.recordRound(p1Won, p1Won ? 30 : 10);
+
         gameOverModal.classList.remove('hidden');
     }
 

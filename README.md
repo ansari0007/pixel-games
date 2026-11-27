@@ -5,8 +5,10 @@ A retro arcade web portal featuring **34 free, browser-based HTML5 pixel games**
 ## Features
 
 - **34 Playable Retro Arcade Games** across Action, Arcade, Shooter, Puzzle & Merge, and Classic & Board categories
-- **Beginner-Friendly Source Code** with in-depth educational comments throughout every script for new learners
-- **Live Search & Category Filters** with keyboard shortcuts (`/` or `Ctrl+K` to search, `Esc` to clear)
+- **Unified Arcade Progression (`ArcadeCore`)** — Earn XP, level up ranks (`PIXEL ROOKIE` to `SUPERNOVA LEGEND`), collect Arcade Coins (`🪙`), build Daily Streaks (`🔥`), finish Daily Quests, and unlock 16 Cross-Game Trophies!
+- **In-Game Arcade Command Hub** — Jump between all 34 games, toggle CRT scanlines & Fullscreen, star Favorites (`⭐`), and roll **🎲 Mystery Game** from anywhere
+- **Beginner-Friendly Source Code** with in-depth educational comments across Games 25–34
+- **Live Search & Category Filters** (including Favorites filter) with keyboard shortcuts (`/` or `Ctrl+K` to search, `Esc` to clear)
 - **Procedural Web Audio SFX** and custom pixel-art canvas visuals
 - **Responsive Design** — playable on desktop, tablet, and mobile
 - **Zero Dependencies** — ready for static hosting (e.g., GitHub Pages, Netlify, Vercel)

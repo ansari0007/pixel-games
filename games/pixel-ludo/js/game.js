@@ -710,6 +710,9 @@
                     Sound.play('win');
                     if (this.winners.length === 1) {
                         this.statusMessage = `${PLAYER_INFO[token.player].name.toUpperCase()} WINS 1ST PLACE!`;
+                        const prevWins = parseInt(localStorage.getItem('pixel_ludo_wins'), 10) || 0;
+                        localStorage.setItem('pixel_ludo_wins', String(prevWins + 1));
+                        if (window.ArcadeCore) window.ArcadeCore.recordRound(true, 35);
                     }
                 }
             }

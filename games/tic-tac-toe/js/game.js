@@ -1,332 +1,293 @@
 /**
  * ============================================================================
- * GAME 25: TIC-TAC-TOE (Beginner-Friendly Retro Arcade Edition)
+ * GAME 25: TIC-TAC-TOE (Beginner-Friendly Retro Arcade Streak Edition)
  * ============================================================================
  * 
- * Welcome to the Tic-Tac-Toe source code!
- * This file is heavily commented so you can understand exactly how each part
- * of a web game works, from tracking state to handling clicks and creating AI.
- * 
- * ----------------------------------------------------------------------------
- * TABLE OF CONTENTS:
- * 1. GAME CONSTANTS & COMBINATIONS
- * 2. GAME STATE VARIABLES
- * 3. DOM ELEMENT SELECTION
- * 4. AUDIO SOUND SYNTHESIZER (Web Audio API)
- * 5. CORE FUNCTIONS (Making moves, checking win/tie, AI logic)
- * 6. EVENT LISTENERS (Handling clicks on cells & buttons)
- * 7. INITIALIZATION (Starting the game)
+ * Welcome! This file is heavily commented so beginners can follow every piece:
+ * 1. State management: Tracking the 3x3 board array, turns, difficulty & streak.
+ * 2. Win-checking loops across all 8 winning lines.
+ * 3. CPU AI Levels:
+ *    - 'CHILL': Plays random empty squares.
+ *    - 'SMART': Wins when possible, blocks your wins, or takes center.
+ *    - 'UNBEATABLE': Uses the classic Minimax algorithm to look ahead!
+ * 4. Saving total wins and streaks persistently with `localStorage`.
+ * 5. Reporting wins & combos cleanly to `ArcadeCore` for Arcade Coins & XP!
  * ============================================================================
  */
-
 (function () {
     'use strict';
 
     /* ========================================================================
-       1. GAME CONSTANTS & COMBINATIONS
+       1. CONSTANTS & WINNING COMBINATIONS
        ======================================================================== */
-
-    /**
-     * A standard Tic-Tac-Toe board has 9 cells indexed 0 through 8:
-     * 
-     *   0 | 1 | 2
-     *  ---+---+---
-     *   3 | 4 | 5
-     *  ---+---+---
-     *   6 | 7 | 8
-     * 
-     * To win, a player must own 3 cells in a line.
-     * There are exactly 8 possible winning lines:
-     * - 3 horizontal rows: [0,1,2], [3,4,5], [6,7,8]
-     * - 3 vertical columns: [0,3,6], [1,4,7], [2,5,8]
-     * - 2 diagonals: [0,4,8], [2,4,6]
-     */
     const WINNING_COMBINATIONS = [
-        [0, 1, 2], // Top row
-        [3, 4, 5], // Middle row
-        [6, 7, 8], // Bottom row
-        [0, 3, 6], // Left column
-        [1, 4, 7], // Middle column
-        [2, 5, 8], // Right column
-        [0, 4, 8], // Top-left to bottom-right diagonal
-        [2, 4, 6]  // Top-right to bottom-left diagonal
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], // 3 Horizontal rows
+        [0, 3, 6], [1, 4, 7], [2, 5, 8], // 3 Vertical columns
+        [0, 4, 8], [2, 4, 6]             // 2 Diagonals
     ];
 
+    const DIFFICULTIES = ['CHILL', 'SMART', 'UNBEATABLE'];
+
     /* ========================================================================
-       2. GAME STATE VARIABLES
-       ========================================================================
-       "State" means the data that describes what is happening in the game right now.
-       When state changes (e.g. someone clicks a cell), we update the screen!
-    */
-
-    // The board state is stored as an array of 9 strings.
-    // Each element can be '' (empty), 'X', or 'O'.
+       2. GAME STATE & PERSISTENT STATS
+       ======================================================================== */
     let board = ['', '', '', '', '', '', '', '', ''];
-
-    // 'X' always goes first in classic Tic-Tac-Toe.
     let currentPlayer = 'X';
-
-    // A boolean flag (true/false) that tells us if the round is actively playable.
-    // If someone wins or it's a tie, we set this to false so clicks are ignored.
     let isGameActive = true;
-
-    // Game mode: true = playing against computer; false = 2 players on same screen.
     let vsComputer = true;
+    let diffIndex = 1; // Starts on 'SMART'
+    let soundEnabled = true;
 
-    // Running scores for the session
     let scoreX = 0;
     let scoreO = 0;
     let scoreTies = 0;
 
+    // Persistent Win Streak & Lifetime Wins saved in localStorage
+    let winStreak = 0;
+    let totalWins = parseInt(localStorage.getItem('tic_tac_toe_wins'), 10) || 0;
+
     /* ========================================================================
-       3. DOM ELEMENT SELECTION
-       ========================================================================
-       We use `document.getElementById` and `document.querySelectorAll` to get
-       references to the HTML buttons and text on the page so JavaScript can
-       read or change them.
-    */
+       3. DOM REFERENCES
+       ======================================================================== */
     const statusDisplay = document.getElementById('status-display');
     const cells = document.querySelectorAll('.cell');
     const btnRestart = document.getElementById('btn-restart');
+    const btnRematch = document.getElementById('btn-rematch');
     const btnMode = document.getElementById('btn-mode');
+    const btnDiff = document.getElementById('btn-diff');
+    const btnSound = document.getElementById('btn-sound');
     const p2Label = document.getElementById('p2-label');
     const scoreXDisplay = document.getElementById('score-x');
     const scoreODisplay = document.getElementById('score-o');
     const scoreTiesDisplay = document.getElementById('score-ties');
+    const streakValEl = document.getElementById('streak-val');
+    const totalWinsEl = document.getElementById('total-wins');
+
+    totalWinsEl.textContent = totalWins;
 
     /* ========================================================================
-       4. AUDIO SOUND SYNTHESIZER
-       ========================================================================
-       Instead of loading external sound files, we generate retro sound effects
-       purely with code using the browser's built-in Web Audio API!
-    */
+       4. WEB AUDIO SYNTHESIZER (Zero external audio files needed)
+       ======================================================================== */
+    let audioCtx = null;
     function playSound(type) {
+        if (!soundEnabled) return;
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             if (!AudioContext) return;
-            const audioCtx = new AudioContext();
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
 
             if (type === 'move') {
-                // Short crisp click sound
                 osc.type = 'triangle';
-                osc.frequency.setValueAtTime(currentPlayer === 'X' ? 440 : 330, now);
-                gain.gain.setValueAtTime(0.2, now);
+                osc.frequency.setValueAtTime(currentPlayer === 'X' ? 480 : 340, now);
+                gain.gain.setValueAtTime(0.18, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now);
-                osc.stop(now + 0.08);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.09);
             } else if (type === 'win') {
-                // Rising victory fanfare
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(523.25, now); // Note C5
-                osc.frequency.setValueAtTime(659.25, now + 0.1); // Note E5
-                osc.frequency.setValueAtTime(783.99, now + 0.2); // Note G5
-                gain.gain.setValueAtTime(0.25, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now);
-                osc.stop(now + 0.35);
+                // Happy 3-note ascending arpeggio
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'triangle';
+                    o.frequency.setValueAtTime(freq, now + i * 0.07);
+                    g.gain.setValueAtTime(0.22, now + i * 0.07);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.18);
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.19);
+                });
             } else if (type === 'tie') {
-                // Low descending tone for a tie game
                 osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(250, now);
-                osc.frequency.linearRampToValueAtTime(150, now + 0.2);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(now);
-                osc.stop(now + 0.2);
+                osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.23);
             }
-        } catch (e) {
-            // AudioContext not allowed before user interaction in some browsers
-        }
+        } catch (e) {}
     }
 
     /* ========================================================================
-       5. CORE GAME FUNCTIONS
+       5. CORE GAMEPLAY FUNCTIONS
        ======================================================================== */
-
-    /**
-     * Called when a player or computer chooses a cell.
-     * @param {HTMLElement} clickedCell - The button element that was clicked
-     * @param {number} cellIndex - The index (0 to 8) of that cell on the board
-     */
     function handleCellPlayed(clickedCell, cellIndex) {
-        // 1. Update our JavaScript data array
         board[cellIndex] = currentPlayer;
-
-        // 2. Update the visual HTML button
         clickedCell.textContent = currentPlayer;
-        clickedCell.classList.add(currentPlayer.toLowerCase());
-        clickedCell.classList.add('taken');
-
-        // Play the move sound effect
+        clickedCell.classList.add(currentPlayer.toLowerCase(), 'taken');
         playSound('move');
     }
 
     /**
-     * Checks if the last move resulted in a win, a tie, or if the game continues.
+     * Helper to check if a given board state has a winner.
+     * Used both during live checks AND inside the Minimax AI lookahead!
      */
-    function checkRoundResult() {
-        let roundWon = false;
-        let winningLine = null;
-
-        // Loop through all 8 winning combinations
+    function getWinnerLine(b) {
         for (let i = 0; i < WINNING_COMBINATIONS.length; i++) {
-            const winCondition = WINNING_COMBINATIONS[i];
-            const a = board[winCondition[0]];
-            const b = board[winCondition[1]];
-            const c = board[winCondition[2]];
-
-            // If any cell in this line is empty, it cannot be a winning line
-            if (a === '' || b === '' || c === '') {
-                continue;
-            }
-
-            // If all 3 cells have the exact same symbol, we have a winner!
-            if (a === b && b === c) {
-                roundWon = true;
-                winningLine = winCondition;
-                break;
+            const [a, c1, c2] = WINNING_COMBINATIONS[i];
+            if (b[a] && b[a] === b[c1] && b[a] === b[c2]) {
+                return { player: b[a], line: WINNING_COMBINATIONS[i] };
             }
         }
+        return null;
+    }
+
+    function checkRoundResult() {
+        const result = getWinnerLine(board);
 
         // Case 1: Someone Won!
-        if (roundWon) {
+        if (result) {
             isGameActive = false;
-            highlightWinningCells(winningLine);
+            result.line.forEach(idx => cells[idx].classList.add('win'));
             playSound('win');
+            btnRematch.classList.remove('hidden');
 
-            if (currentPlayer === 'X') {
+            if (result.player === 'X') {
                 scoreX++;
                 scoreXDisplay.textContent = scoreX;
-                statusDisplay.textContent = 'PLAYER X WINS! 🎉';
+                winStreak++;
+                streakValEl.textContent = winStreak;
+                totalWins++;
+                totalWinsEl.textContent = totalWins;
+                localStorage.setItem('tic_tac_toe_wins', String(totalWins));
+
+                statusDisplay.textContent = winStreak >= 3
+                    ? `🔥 PLAYER X ON FIRE! (${winStreak} STREAK)`
+                    : 'PLAYER X WINS! 🎉';
+
+                // Award bonus Coins/XP in ArcadeCore
+                if (window.ArcadeCore) {
+                    window.ArcadeCore.recordRound(true, 15 + winStreak * 3);
+                    if (winStreak >= 3) window.ArcadeCore.recordCombo(winStreak);
+                }
             } else {
                 scoreO++;
                 scoreODisplay.textContent = scoreO;
+                winStreak = 0;
+                streakValEl.textContent = 0;
                 statusDisplay.textContent = vsComputer ? 'CPU WINS! 🤖' : 'PLAYER O WINS! 🎉';
+                if (window.ArcadeCore) window.ArcadeCore.recordRound(false, 5);
             }
             return;
         }
 
-        // Case 2: Tie Game (No empty spaces left on the board)
-        const isBoardFull = !board.includes('');
-        if (isBoardFull) {
+        // Case 2: Tie Game
+        if (!board.includes('')) {
             isGameActive = false;
             scoreTies++;
             scoreTiesDisplay.textContent = scoreTies;
             statusDisplay.textContent = "IT'S A TIE! 🤝";
             playSound('tie');
+            btnRematch.classList.remove('hidden');
+            if (window.ArcadeCore) window.ArcadeCore.recordRound(false, 8);
             return;
         }
 
-        // Case 3: Round continues, switch turns to the other player!
+        // Case 3: Switch Turn
         currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-
-        // Update the status banner
         if (vsComputer && currentPlayer === 'O') {
-            statusDisplay.textContent = "CPU IS THINKING... 🤖";
-            // Disable clicks while computer is "thinking"
+            statusDisplay.textContent = 'CPU IS THINKING... 🤖';
             isGameActive = false;
-
-            // Add a small 400ms delay so the CPU feels like an opponent
-            setTimeout(makeComputerMove, 400);
+            setTimeout(makeComputerMove, 360);
         } else {
             statusDisplay.textContent = `PLAYER ${currentPlayer}'S TURN`;
         }
     }
 
-    /**
-     * Adds the glowing 'win' class to the 3 matching cells.
-     */
-    function highlightWinningCells(line) {
-        line.forEach(index => {
-            cells[index].classList.add('win');
-        });
-    }
-
-    /**
-     * Simple Computer AI Logic:
-     * 1. If CPU can win in 1 move, make that winning move!
-     * 2. If human player is about to win, block them!
-     * 3. Take the center spot (index 4) if available.
-     * 4. Otherwise, pick any random available empty spot.
-     */
+    /* ========================================================================
+       6. COMPUTER AI STRATEGIES (CHILL / SMART / UNBEATABLE MINIMAX)
+       ======================================================================== */
     function makeComputerMove() {
-        // Re-enable game state
         isGameActive = true;
+        const diff = DIFFICULTIES[diffIndex];
+        let moveIndex = -1;
 
-        // Check 1: Can CPU ('O') win right now?
-        let moveIndex = findWinningMove('O');
-
-        // Check 2: Does CPU need to block Player ('X') from winning?
-        if (moveIndex === -1) {
-            moveIndex = findWinningMove('X');
+        if (diff === 'UNBEATABLE') {
+            // Minimax guarantees the AI never loses!
+            moveIndex = findBestMinimaxMove(board);
+        } else if (diff === 'SMART') {
+            moveIndex = findImmediateWinningMove('O');
+            if (moveIndex === -1) moveIndex = findImmediateWinningMove('X');
+            if (moveIndex === -1 && board[4] === '') moveIndex = 4;
         }
 
-        // Check 3: Take the center cell (4) if it's open
-        if (moveIndex === -1 && board[4] === '') {
-            moveIndex = 4;
-        }
-
-        // Check 4: Pick a random remaining cell
+        // Fallback for CHILL mode or no tactical move found: pick random empty cell
         if (moveIndex === -1) {
-            const availableCells = [];
+            const open = [];
             for (let i = 0; i < board.length; i++) {
-                if (board[i] === '') availableCells.push(i);
+                if (board[i] === '') open.push(i);
             }
-            if (availableCells.length > 0) {
-                const randomIndex = Math.floor(Math.random() * availableCells.length);
-                moveIndex = availableCells[randomIndex];
+            if (open.length > 0) {
+                moveIndex = open[Math.floor(Math.random() * open.length)];
             }
         }
 
-        // Execute the CPU's chosen move
         if (moveIndex !== -1) {
-            const chosenCell = cells[moveIndex];
-            handleCellPlayed(chosenCell, moveIndex);
+            handleCellPlayed(cells[moveIndex], moveIndex);
             checkRoundResult();
         }
     }
 
-    /**
-     * Helper function to find if a player symbol ('X' or 'O') has 2-in-a-row
-     * with the 3rd cell empty.
-     */
-    function findWinningMove(playerSymbol) {
-        for (let i = 0; i < WINNING_COMBINATIONS.length; i++) {
-            const [a, b, c] = WINNING_COMBINATIONS[i];
-            const line = [board[a], board[b], board[c]];
-
-            // Count how many times this symbol appears in the line
-            const matchCount = line.filter(val => val === playerSymbol).length;
-            const emptyCount = line.filter(val => val === '').length;
-
-            // If 2 are matched and 1 is empty, return the index of the empty cell!
-            if (matchCount === 2 && emptyCount === 1) {
+    function findImmediateWinningMove(symbol) {
+        for (const [a, b, c] of WINNING_COMBINATIONS) {
+            const vals = [board[a], board[b], board[c]];
+            if (vals.filter(v => v === symbol).length === 2 && vals.includes('')) {
                 if (board[a] === '') return a;
                 if (board[b] === '') return b;
-                if (board[c] === '') return c;
+                return c;
             }
         }
-        return -1; // No immediate winning move found
+        return -1;
     }
 
     /**
-     * Resets the 3x3 board for a fresh round without wiping the score.
+     * Beginner-friendly Minimax Lookahead:
+     * Scores hypothetical future boards: +10 for CPU win, -10 for Player win, 0 tie.
      */
+    function minimax(b, depth, isMaximizing) {
+        const res = getWinnerLine(b);
+        if (res) return res.player === 'O' ? (10 - depth) : (depth - 10);
+        if (!b.includes('')) return 0;
+
+        let best = isMaximizing ? -Infinity : Infinity;
+        for (let i = 0; i < 9; i++) {
+            if (b[i] === '') {
+                b[i] = isMaximizing ? 'O' : 'X';
+                const score = minimax(b, depth + 1, !isMaximizing);
+                b[i] = '';
+                best = isMaximizing ? Math.max(best, score) : Math.min(best, score);
+            }
+        }
+        return best;
+    }
+
+    function findBestMinimaxMove(b) {
+        let bestScore = -Infinity;
+        let bestMove = -1;
+        for (let i = 0; i < 9; i++) {
+            if (b[i] === '') {
+                b[i] = 'O';
+                const score = minimax(b, 0, false);
+                b[i] = '';
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMove = i;
+                }
+            }
+        }
+        return bestMove;
+    }
+
     function restartGame() {
         board = ['', '', '', '', '', '', '', '', ''];
         isGameActive = true;
         currentPlayer = 'X';
         statusDisplay.textContent = "PLAYER X'S TURN";
-
+        btnRematch.classList.add('hidden');
         cells.forEach(cell => {
             cell.textContent = '';
             cell.classList.remove('x', 'o', 'taken', 'win');
@@ -334,56 +295,44 @@
     }
 
     /* ========================================================================
-       6. EVENT LISTENERS
+       7. EVENT LISTENERS
        ======================================================================== */
-
-    // Listen for clicks on each of the 9 cells
     cells.forEach(cell => {
         cell.addEventListener('click', () => {
-            const cellIndex = parseInt(cell.getAttribute('data-index'), 10);
+            const idx = parseInt(cell.getAttribute('data-index'), 10);
+            if (board[idx] !== '' || !isGameActive) return;
+            if (vsComputer && currentPlayer !== 'X') return;
 
-            // If the cell is already filled OR if the game is over, ignore the click!
-            if (board[cellIndex] !== '' || !isGameActive) {
-                return;
-            }
-
-            // In VS Computer mode, only human ('X') can click!
-            if (vsComputer && currentPlayer !== 'X') {
-                return;
-            }
-
-            handleCellPlayed(cell, cellIndex);
+            handleCellPlayed(cell, idx);
             checkRoundResult();
         });
     });
 
-    // Restart button click
     btnRestart.addEventListener('click', restartGame);
+    btnRematch.addEventListener('click', restartGame);
 
-    // Toggle Game Mode button (VS CPU <-> 2 PLAYERS)
+    btnDiff.addEventListener('click', () => {
+        diffIndex = (diffIndex + 1) % DIFFICULTIES.length;
+        btnDiff.textContent = `⚡ ${DIFFICULTIES[diffIndex]}`;
+    });
+
+    btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
     btnMode.addEventListener('click', () => {
         vsComputer = !vsComputer;
-        if (vsComputer) {
-            btnMode.textContent = '👥 VS CPU';
-            p2Label.textContent = 'CPU (O)';
-        } else {
-            btnMode.textContent = '👥 2 PLAYERS';
-            p2Label.textContent = 'PLAYER O';
-        }
-        // Reset scores on mode change
-        scoreX = 0;
-        scoreO = 0;
-        scoreTies = 0;
+        btnMode.textContent = vsComputer ? '👥 VS CPU' : '👥 2P LOCAL';
+        p2Label.textContent = vsComputer ? 'CPU (O)' : 'PLAYER O';
+        btnDiff.style.display = vsComputer ? 'inline-block' : 'none';
+        scoreX = 0; scoreO = 0; scoreTies = 0; winStreak = 0;
         scoreXDisplay.textContent = 0;
         scoreODisplay.textContent = 0;
         scoreTiesDisplay.textContent = 0;
+        streakValEl.textContent = 0;
         restartGame();
     });
 
-    /* ========================================================================
-       7. INITIALIZATION
-       ======================================================================== */
     restartGame();
-
 })();
-

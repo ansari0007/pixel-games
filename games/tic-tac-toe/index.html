@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Tic-Tac-Toe — Free Pixel Games</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/arcade-core.css">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -15,13 +16,21 @@
         <!-- Header Section -->
         <header class="game-header">
             <h1 class="game-title">TIC-TAC-TOE</h1>
-            <p class="game-subtitle">Classic 3x3 Grid Battle</p>
+            <p class="game-subtitle">Classic 3x3 Neon Battle • Streak Edition</p>
         </header>
 
-        <!-- Mode Selector & Controls -->
+        <!-- Mode, Difficulty, Sound & Restart Controls -->
         <div class="controls-bar">
             <button id="btn-mode" class="control-btn" title="Switch Mode">👥 VS CPU</button>
-            <button id="btn-restart" class="control-btn" title="Restart Match">🔄 RESTART</button>
+            <button id="btn-diff" class="control-btn diff-btn" title="CPU Difficulty">⚡ SMART</button>
+            <button id="btn-sound" class="control-btn sound-btn" title="Toggle Sound">🔊</button>
+            <button id="btn-restart" class="control-btn" title="New Round">🔄</button>
+        </div>
+
+        <!-- Streak Banner -->
+        <div class="streak-strip">
+            <span>🔥 WIN STREAK: <strong id="streak-val">0</strong></span>
+            <span>🏆 TOTAL WINS: <strong id="total-wins">0</strong></span>
         </div>
 
         <!-- Turn & Status Indicator -->
@@ -40,6 +49,9 @@
             <button class="cell" data-index="8" aria-label="Cell 8"></button>
         </div>
 
+        <!-- Instant Rematch Prompt (Visible on Win/Tie) -->
+        <button id="btn-rematch" class="btn-rematch hidden">▶ PLAY NEXT ROUND</button>
+
         <!-- Scoreboard Footer -->
         <div class="score-board">
             <div class="score-card p1-card">
@@ -57,7 +69,7 @@
         </div>
     </div>
 
+    <script src="../../js/arcade-core.js" data-game-id="tic-tac-toe"></script>
     <script src="js/game.js"></script>
 </body>
 </html>
-

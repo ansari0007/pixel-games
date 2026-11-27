@@ -1,225 +1,234 @@
 /**
  * ============================================================================
- * GAME 27: PIXEL FLIP (Memory Card Match — Beginner-Friendly Edition)
+ * GAME 27: PIXEL FLIP (Memory Card Match — Combo & Multi-Grid Edition)
  * ============================================================================
  * 
- * In this tutorial game, you will learn:
- * 1. How to duplicate array items to create pairs: ['A', 'B'] -> ['A', 'A', 'B', 'B'].
- * 2. How the classic "Fisher-Yates Shuffle" algorithm works to randomize an array.
- * 3. How to dynamically create HTML elements in JavaScript with `document.createElement`.
- * 4. How to manage state with flags (`lockBoard`, `hasFlippedCard`).
- * 5. How to implement the 3D card flipping mechanic with CSS and JavaScript.
+ * Beginner Concepts Explained Inside:
+ * 1. Dynamic Grid Sizes: Supporting 4x3 (12 cards), 4x4 (16 cards), and 5x4 (20 cards).
+ * 2. Initial Flash Peek: Briefly showing cards for 1.1s at round start so beginners
+ *    can memorize 1-2 pairs right away for an instant dopamine rush!
+ * 3. Combo Multiplier System: Consecutive matches multiply points (`100 * streak`).
+ * 4. Fisher-Yates Unbiased Array Shuffle + Persistent High Score (`localStorage`).
  * ============================================================================
  */
-
 (function () {
     'use strict';
 
     /* ========================================================================
-       1. GAME ASSETS & CONSTANTS
-       ========================================================================
-       We have 8 distinct retro pixel emojis.
-       Since we need pairs, each will appear exactly twice on the 16-card board!
-    */
-    const CARD_ICONS = ['🍒', '💎', '🚀', '👾', '🍄', '⚡', '🔔', '⭐'];
+       1. ASSETS & DIFFICULTY CONFIGS
+       ======================================================================== */
+    const ALL_ICONS = ['🍒', '💎', '🚀', '👾', '🍄', '⚡', '🔔', '⭐', '🔥', '👑'];
+
+    const GRID_CONFIGS = [
+        { label: '🧩 4x3 CHILL', pairs: 6, cls: 'grid-3x4' },
+        { label: '🧩 4x4 CLASSIC', pairs: 8, cls: '' },
+        { label: '🧩 5x4 PRO', pairs: 10, cls: 'grid-5x4' }
+    ];
 
     /* ========================================================================
-       2. DOM REFERENCES
+       2. DOM REFERENCES & GAME STATE
        ======================================================================== */
     const cardsGrid = document.getElementById('cards-grid');
-    const movesDisplay = document.getElementById('moves');
+    const scoreDisplay = document.getElementById('score');
+    const streakDisplay = document.getElementById('streak');
     const pairsDisplay = document.getElementById('pairs');
+    const timerDisplay = document.getElementById('timer');
     const btnRestart = document.getElementById('btn-restart');
+    const btnSize = document.getElementById('btn-size');
+    const btnSound = document.getElementById('btn-sound');
     const winBanner = document.getElementById('win-banner');
     const winSubtext = document.getElementById('win-subtext');
+    const winBestBadge = document.getElementById('win-best-badge');
     const btnPlayAgain = document.getElementById('btn-play-again');
 
-    /* ========================================================================
-       3. GAME STATE
-       ======================================================================== */
-    let moves = 0;              // Total number of moves made
-    let matchedPairs = 0;       // Number of matching pairs found (max 8)
-    let hasFlippedCard = false; // Is there a 1st card currently face-up waiting for a 2nd card?
-    let lockBoard = false;      // If true, user clicks are locked (e.g. while 2 cards are flipping back)
-    let firstCard = null;       // Reference to the 1st card clicked
-    let secondCard = null;      // Reference to the 2nd card clicked
+    let configIndex = 1; // Starts on 4x4 CLASSIC
+    let soundEnabled = true;
+
+    let score = 0;
+    let streak = 0;
+    let moves = 0;
+    let matchedPairs = 0;
+    let elapsedSec = 0;
+    let timerInterval = null;
+    let hasStartedTimer = false;
+
+    let hasFlippedCard = false;
+    let lockBoard = false;
+    let firstCard = null;
+    let secondCard = null;
+
+    let bestScore = parseInt(localStorage.getItem('memory_match_highscore'), 10) || 0;
 
     /* ========================================================================
-       4. RETRO AUDIO SYNTHESIS
+       3. AUDIO SYNTHESIZER
        ======================================================================== */
-    function playSound(freq, duration = 0.08) {
+    let audioCtx = null;
+    function playSound(freq, duration = 0.08, type = 'triangle') {
+        if (!soundEnabled) return;
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             if (!AudioContext) return;
-            const ctx = new AudioContext();
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
 
-            osc.type = 'triangle';
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
             osc.frequency.setValueAtTime(freq, now);
-
             gain.gain.setValueAtTime(0.2, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
             osc.connect(gain);
-            gain.connect(ctx.destination);
-
+            gain.connect(audioCtx.destination);
             osc.start(now);
             osc.stop(now + duration);
-        } catch (e) {
-            // Ignore if audio not unlocked
-        }
+        } catch (e) {}
     }
 
     /* ========================================================================
-       5. FISHER-YATES SHUFFLE ALGORITHM
-       ========================================================================
-       This is the standard, mathematically unbiased way to shuffle an array!
-       It works by walking backwards through the array and swapping each item
-       with a randomly chosen item before it.
-    */
+       4. FISHER-YATES ARRAY SHUFFLE
+       ======================================================================== */
     function shuffle(array) {
-        let currentIndex = array.length;
-        let randomIndex;
-
-        // While there remain elements to shuffle...
-        while (currentIndex !== 0) {
-            // Pick a remaining element...
-            randomIndex = Math.floor(Math.random() * currentIndex);
-            currentIndex--;
-
-            // And swap it with the current element.
-            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        let i = array.length;
+        while (i !== 0) {
+            const rand = Math.floor(Math.random() * i);
+            i--;
+            [array[i], array[rand]] = [array[rand], array[i]];
         }
-
         return array;
     }
 
     /* ========================================================================
-       6. BUILDING THE BOARD
+       5. BOARD CREATION + BRIEF START PEEK
        ======================================================================== */
     function createBoard() {
-        // Clear out any old cards from previous games
+        const cfg = GRID_CONFIGS[configIndex];
         cardsGrid.innerHTML = '';
+        cardsGrid.className = `cards-grid ${cfg.cls}`;
 
-        // Reset state variables
+        clearInterval(timerInterval);
+        score = 0;
+        streak = 0;
         moves = 0;
         matchedPairs = 0;
+        elapsedSec = 0;
+        hasStartedTimer = false;
         hasFlippedCard = false;
-        lockBoard = false;
+        lockBoard = true; // Locked briefly during opening peek!
         firstCard = null;
         secondCard = null;
 
-        movesDisplay.textContent = moves;
-        pairsDisplay.textContent = '0 / 8';
+        scoreDisplay.textContent = 0;
+        streakDisplay.textContent = 'x1';
+        pairsDisplay.textContent = `0/${cfg.pairs}`;
+        timerDisplay.textContent = '0s';
         winBanner.classList.add('hidden');
 
-        // Create a deck with 2 copies of each icon (8 icons * 2 = 16 cards)
-        const deck = [...CARD_ICONS, ...CARD_ICONS];
-        shuffle(deck);
+        // Slice just the icons needed for this difficulty, duplicate for pairs, and shuffle!
+        const chosenIcons = ALL_ICONS.slice(0, cfg.pairs);
+        const deck = shuffle([...chosenIcons, ...chosenIcons]);
 
-        // Generate the 16 HTML card elements
+        const cardEls = [];
         deck.forEach(icon => {
             const card = document.createElement('div');
-            card.classList.add('card');
+            card.classList.add('card', 'flip'); // Start face-up for quick preview!
             card.dataset.icon = icon;
 
-            // Front face (hidden until flipped)
-            const frontFace = document.createElement('div');
-            frontFace.classList.add('card-face', 'front');
-            frontFace.textContent = icon;
+            const front = document.createElement('div');
+            front.className = 'card-face front';
+            front.textContent = icon;
 
-            // Back face (visible initially with '?' symbol)
-            const backFace = document.createElement('div');
-            backFace.classList.add('card-face', 'back');
-            backFace.textContent = '?';
+            const back = document.createElement('div');
+            back.className = 'card-face back';
+            back.textContent = '?';
 
-            // Assemble and append card
-            card.appendChild(frontFace);
-            card.appendChild(backFace);
+            card.appendChild(front);
+            card.appendChild(back);
             card.addEventListener('click', flipCard);
             cardsGrid.appendChild(card);
+            cardEls.push(card);
         });
+
+        // After 1.1 seconds, flip all cards face-down and let the player begin!
+        setTimeout(() => {
+            cardEls.forEach(c => c.classList.remove('flip'));
+            lockBoard = false;
+        }, 1100);
+    }
+
+    function startTimerIfNeeded() {
+        if (hasStartedTimer) return;
+        hasStartedTimer = true;
+        timerInterval = setInterval(() => {
+            elapsedSec++;
+            timerDisplay.textContent = `${elapsedSec}s`;
+        }, 1000);
     }
 
     /* ========================================================================
-       7. CARD FLIPPING LOGIC
+       6. FLIP & COMBO MATCH LOGIC
        ======================================================================== */
     function flipCard() {
-        // Condition 1: If board is locked waiting for cards to unflip, ignore click!
-        if (lockBoard) return;
+        if (lockBoard || this === firstCard || this.classList.contains('matched')) return;
 
-        // Condition 2: Don't allow clicking the exact same card twice!
-        if (this === firstCard) return;
-
-        // Flip this card face up by adding the '.flip' CSS class
+        startTimerIfNeeded();
         this.classList.add('flip');
         playSound(440, 0.05);
 
-        // Is this the first card of a pair being turned over?
         if (!hasFlippedCard) {
             hasFlippedCard = true;
             firstCard = this;
             return;
         }
 
-        // Otherwise, this is the second card!
         secondCard = this;
         moves++;
-        movesDisplay.textContent = moves;
-
-        // Check if the two flipped cards match
         checkForMatch();
     }
 
     function checkForMatch() {
-        // Compare the data-icon attributes on both cards
         const isMatch = firstCard.dataset.icon === secondCard.dataset.icon;
-
         if (isMatch) {
-            // Match found!
-            disableMatchedCards();
-        } else {
-            // Not a match! Turn them back over.
-            unflipCards();
-        }
-    }
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
 
-    function disableMatchedCards() {
-        // Remove click listeners and mark as matched
-        firstCard.removeEventListener('click', flipCard);
-        secondCard.removeEventListener('click', flipCard);
-        firstCard.classList.add('matched');
-        secondCard.classList.add('matched');
+            streak++;
+            const pointsEarned = 100 * streak;
+            score += pointsEarned;
+            matchedPairs++;
 
-        matchedPairs++;
-        pairsDisplay.textContent = `${matchedPairs} / 8`;
-        playSound(880, 0.15); // High pitch match chime!
+            scoreDisplay.textContent = score;
+            streakDisplay.textContent = `x${streak}`;
+            pairsDisplay.textContent = `${matchedPairs}/${GRID_CONFIGS[configIndex].pairs}`;
 
-        resetTurn();
+            // Higher celebratory tone with higher combo streak!
+            playSound(620 + streak * 85, 0.14, 'sine');
+            if (window.ArcadeCore && streak >= 3) window.ArcadeCore.recordCombo(streak);
 
-        // Check for Game Victory (All 8 pairs matched)
-        if (matchedPairs === 8) {
-            setTimeout(showVictory, 500);
-        }
-    }
-
-    function unflipCards() {
-        // Lock the board so user can't click a 3rd card during the delay
-        lockBoard = true;
-        playSound(220, 0.1); // Low tone for miss
-
-        // Wait 800 milliseconds so the user can memorize the symbols, then flip back
-        setTimeout(() => {
-            firstCard.classList.remove('flip');
-            secondCard.classList.remove('flip');
             resetTurn();
-        }, 800);
+
+            if (matchedPairs === GRID_CONFIGS[configIndex].pairs) {
+                clearInterval(timerInterval);
+                setTimeout(showVictory, 420);
+            }
+        } else {
+            // Missed match resets combo streak
+            streak = 0;
+            streakDisplay.textContent = 'x1';
+            lockBoard = true;
+            playSound(210, 0.1, 'sawtooth');
+
+            setTimeout(() => {
+                if (firstCard) firstCard.classList.remove('flip');
+                if (secondCard) secondCard.classList.remove('flip');
+                resetTurn();
+            }, 680);
+        }
     }
 
     function resetTurn() {
-        // Clear temporary turn references
         hasFlippedCard = false;
         lockBoard = false;
         firstCard = null;
@@ -227,19 +236,40 @@
     }
 
     function showVictory() {
-        winSubtext.textContent = `Completed in ${moves} moves!`;
+        // Time efficiency bonus for fast clears!
+        const timeBonus = Math.max(0, (90 - elapsedSec) * 10);
+        score += timeBonus;
+        scoreDisplay.textContent = score;
+
+        if (score > bestScore) {
+            bestScore = score;
+            localStorage.setItem('memory_match_highscore', String(bestScore));
+        }
+
+        winSubtext.textContent = `Score: ${score} (+${timeBonus} Speed) • ${moves} Moves`;
+        winBestBadge.textContent = `🏆 BEST SCORE: ${bestScore}`;
         winBanner.classList.remove('hidden');
-        playSound(1046.5, 0.3); // High C victory tone
+        playSound(1046.5, 0.35, 'triangle');
+
+        if (window.ArcadeCore) window.ArcadeCore.recordRound(true, 25);
     }
 
     /* ========================================================================
-       8. BUTTON LISTENERS & START
+       7. LISTENERS & START
        ======================================================================== */
     btnRestart.addEventListener('click', createBoard);
     btnPlayAgain.addEventListener('click', createBoard);
 
-    // Initial game launch
+    btnSize.addEventListener('click', () => {
+        configIndex = (configIndex + 1) % GRID_CONFIGS.length;
+        btnSize.textContent = GRID_CONFIGS[configIndex].label;
+        createBoard();
+    });
+
+    btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
     createBoard();
-
 })();
-

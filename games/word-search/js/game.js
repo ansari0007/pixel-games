@@ -664,6 +664,11 @@
             this.isGameOver = true;
             Sound.play('win');
 
+            // Persist solved puzzle count & notify ArcadeCore
+            const prevSolved = parseInt(localStorage.getItem('word_search_solved'), 10) || 0;
+            localStorage.setItem('word_search_solved', String(prevSolved + 1));
+            if (window.ArcadeCore) window.ArcadeCore.recordRound(true, 30);
+
             // Big victory confetti shower
             for (let i = 0; i < 120; i++) {
                 const rx = Math.random() * CANVAS_W;

@@ -121,6 +121,28 @@ body {
     box-shadow: 0 0 16px #ffe600;
 }
 
+.sound-top-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: inherit;
+    font-size: 10px;
+    padding: 6px 9px;
+    background: rgba(12, 5, 28, 0.9);
+    color: #00f0ff;
+    border: 2px solid #00f0ff;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.feedback-bar {
+    margin-top: 16px;
+    font-size: 7.5px;
+    color: #00f0ff;
+    text-align: center;
+    min-height: 18px;
+}
+
 /* Simon Board */
 .simon-board {
     position: relative;

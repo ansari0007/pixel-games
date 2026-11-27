@@ -3479,8 +3479,12 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             const searchableRaw = `${title} ${cats.join(' ')} ${tags} ${desc}`;
             const searchableClean = searchableRaw.replace(/[^a-z0-9\s]/g, ' ');
 
-            // Category match
-            const matchesCategory = currentCategory === 'all' || cats.includes(currentCategory);
+            // Category match (includes dynamic 'favorites' filter!)
+            let matchesCategory = currentCategory === 'all' || cats.includes(currentCategory);
+            if (currentCategory === 'favorites' && window.ArcadeCore) {
+                const gid = card.dataset.gameId;
+                matchesCategory = Boolean(gid && window.ArcadeCore.isFavorite(gid));
+            }
 
             // Search query match (either raw tokens match raw text or cleaned tokens match normalized text)
             const matchesSearch = rawTokens.length === 0 || 
@@ -3584,7 +3588,159 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         }
     });
 
+    // Expose refresh helper for ArcadeCore favorite toggles
+    window.__fpgRefreshFilters = function () {
+        const favBtn = document.querySelector('.filter-btn[data-category="favorites"] .filter-count');
+        if (favBtn && window.ArcadeCore) {
+            favBtn.textContent = `(${window.ArcadeCore.getProfile().favorites.length})`;
+        }
+        applyFilter();
+    };
+
     // Initial filter run
     applyFilter();
 })();
+
+
+// --- Arcade Profile Hub, Favorites, & Card Record Integration ---
+(function initArcadePortalExperience() {
+    const core = window.ArcadeCore;
+    if (!core) return;
+
+    const cards = Array.from(document.querySelectorAll('.games-grid .game-card:not(.coming-soon)'));
+
+    // 1. Decorate every playable game card with Favorite Star + Personal Best pill
+    cards.forEach(card => {
+        const onclickAttr = card.getAttribute('onclick') || '';
+        const match = onclickAttr.match(/games\/([^/]+)\/index\.html/);
+        if (!match) return;
+
+        const gameId = match[1];
+        card.dataset.gameId = gameId;
+        const catalogEntry = core.GAMES_CATALOG.find(g => g.id === gameId);
+
+        // Favorite star toggle in top-left of card thumbnail
+        const cardImg = card.querySelector('.card-image');
+        if (cardImg && !cardImg.querySelector('.card-fav-btn')) {
+            const favBtn = document.createElement('button');
+            favBtn.type = 'button';
+            favBtn.className = 'card-fav-btn' + (core.isFavorite(gameId) ? ' starred' : '');
+            favBtn.title = 'Toggle Favorite';
+            favBtn.textContent = core.isFavorite(gameId) ? '⭐' : '☆';
+            favBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isNowFav = core.toggleFavorite(gameId);
+                favBtn.classList.toggle('starred', isNowFav);
+                favBtn.textContent = isNowFav ? '⭐' : '☆';
+                renderPortalHub();
+                if (window.__fpgRefreshFilters) window.__fpgRefreshFilters();
+            });
+            cardImg.appendChild(favBtn);
+        }
+
+        // Personal Best pill above card footer
+        const cardInfo = card.querySelector('.card-info');
+        const cardFooter = card.querySelector('.card-footer');
+        if (cardInfo && cardFooter && catalogEntry && !cardInfo.querySelector('.card-best-row')) {
+            const bestVal = core.getGameBest(catalogEntry);
+            const bestFormatted = core.formatBestScore(catalogEntry, bestVal);
+            const row = document.createElement('div');
+            row.className = 'card-best-row' + (bestFormatted ? ' has-record' : '');
+            row.innerHTML = bestFormatted
+                ? `<span>🏆 BEST RECORD</span><span>${bestFormatted}</span>`
+                : `<span>🎯 READY TO PLAY</span><span>NO RECORD YET</span>`;
+            cardInfo.insertBefore(row, cardFooter);
+        }
+    });
+
+    function renderPortalHub() {
+        const profile = core.getProfile();
+        const lvlInfo = core.getLevelInfo();
+
+        // Top nav pill
+        const navLvl = document.getElementById('nav-lvl');
+        const navCoins = document.getElementById('nav-coins');
+        const navStreak = document.getElementById('nav-streak');
+        if (navLvl) navLvl.textContent = `LVL ${lvlInfo.level}`;
+        if (navCoins) navCoins.textContent = `${profile.coins}🪙`;
+        if (navStreak) navStreak.textContent = `${profile.streakDays}🔥`;
+
+        // Hub profile card
+        const hubLvl = document.getElementById('hub-lvl-badge');
+        const hubTitle = document.getElementById('hub-rank-title');
+        const hubStreak = document.getElementById('hub-streak-tag');
+        const hubXpFill = document.getElementById('hub-xp-fill');
+        const hubXpText = document.getElementById('hub-xp-text');
+        const hubCoinsText = document.getElementById('hub-coins-text');
+        const hubTrophyCount = document.getElementById('hub-trophy-count');
+
+        if (hubLvl) hubLvl.textContent = `LVL ${lvlInfo.level}`;
+        if (hubTitle) hubTitle.textContent = lvlInfo.title;
+        if (hubStreak) hubStreak.textContent = `🔥 ${profile.streakDays}D STREAK`;
+        if (hubXpFill) hubXpFill.style.width = `${lvlInfo.pct}%`;
+        if (hubXpText) hubXpText.textContent = lvlInfo.isMax ? 'MAX LEVEL!' : `${lvlInfo.xp} / ${lvlInfo.nextXp} XP`;
+        if (hubCoinsText) hubCoinsText.textContent = `🪙 ${profile.coins} COINS`;
+        if (hubTrophyCount) hubTrophyCount.textContent = `${profile.achievements.length}/${core.ACHIEVEMENTS.length}`;
+
+        // Daily missions list
+        const missionsList = document.getElementById('hub-missions-list');
+        if (missionsList) {
+            missionsList.innerHTML = core.DAILY_MISSIONS_DEF.map(m => {
+                const cur = Math.min(m.target, core.getMissionProgress(m));
+                const done = profile.daily.claimedMissions.includes(m.id) || cur >= m.target;
+                return `
+                    <div class="hub-mission-row ${done ? 'done' : ''}">
+                        <span>${done ? '✅' : '⚡'} ${m.title}</span>
+                        <span class="hub-mission-prog">${cur}/${m.target} (+${m.rewardCoins}🪙)</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Continue Playing / Recent & Favorites shelf
+        const recentShelf = document.getElementById('recent-shelf');
+        const recentRow = document.getElementById('recent-shelf-row');
+        if (recentShelf && recentRow) {
+            const ids = [...new Set([...(profile.recentGames || []), ...(profile.favorites || [])])].slice(0, 8);
+            if (ids.length === 0) {
+                recentShelf.classList.add('hidden');
+            } else {
+                recentShelf.classList.remove('hidden');
+                recentRow.innerHTML = ids.map(id => {
+                    const g = core.GAMES_CATALOG.find(item => item.id === id);
+                    if (!g) return '';
+                    const best = core.formatBestScore(g, core.getGameBest(g));
+                    const favPrefix = core.isFavorite(g.id) ? '⭐ ' : '';
+                    return `
+                        <a href="${g.path}" class="recent-chip">
+                            <span>${favPrefix}${g.icon} ${g.title}</span>
+                            ${best ? `<span class="recent-chip-best">• ${best}</span>` : ''}
+                        </a>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Sync Favorite Filter count
+        const favCountEl = document.querySelector('.filter-btn[data-category="favorites"] .filter-count');
+        if (favCountEl) {
+            favCountEl.textContent = `(${profile.favorites.length})`;
+        }
+    }
+
+    // Wire action buttons
+    const navPill = document.getElementById('nav-arcade-pill');
+    const btnTrophies = document.getElementById('btn-hub-trophies');
+    const btnLuckyHero = document.getElementById('btn-hero-lucky');
+    const btnLuckyHub = document.getElementById('btn-hub-random');
+
+    if (navPill) navPill.addEventListener('click', () => core.openDrawer('missions'));
+    if (btnTrophies) btnTrophies.addEventListener('click', () => core.openDrawer('trophies'));
+    if (btnLuckyHero) btnLuckyHero.addEventListener('click', () => core.launchRandomGame());
+    if (btnLuckyHub) btnLuckyHub.addEventListener('click', () => core.launchRandomGame());
+
+    core.subscribe(renderPortalHub);
+    renderPortalHub();
+})();
+
 

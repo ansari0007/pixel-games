@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Memory Match — Free Pixel Games</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/arcade-core.css">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -12,31 +13,42 @@
         <!-- Floating Back Button -->
         <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
 
+        <!-- Sound Button -->
+        <button id="btn-sound" class="sound-top-btn" title="Toggle Sound">🔊</button>
+
         <!-- Header -->
         <header class="game-header">
             <h1 class="game-title">PIXEL FLIP</h1>
-            <p class="game-subtitle">Memory Card Matching Arcade</p>
+            <p class="game-subtitle">Chain consecutive matches for COMBO bonus!</p>
         </header>
+
+        <!-- Difficulty & Controls -->
+        <div class="controls-row">
+            <button id="btn-size" class="ctrl-chip" title="Grid Size">🧩 4x4 CLASSIC</button>
+            <button id="btn-restart" class="ctrl-chip restart-chip" title="Restart">🔄 RESET</button>
+        </div>
 
         <!-- Stats Bar -->
         <div class="stats-bar">
-            <div class="stat-pill"><span class="label">MOVES:</span> <span id="moves" class="val">0</span></div>
-            <div class="stat-pill"><span class="label">PAIRS:</span> <span id="pairs" class="val">0 / 8</span></div>
-            <button id="btn-restart" class="btn-restart">🔄 RESET</button>
+            <div class="stat-pill"><span class="label">SCORE</span> <span id="score" class="val">0</span></div>
+            <div class="stat-pill"><span class="label">STREAK</span> <span id="streak" class="val">x1</span></div>
+            <div class="stat-pill"><span class="label">PAIRS</span> <span id="pairs" class="val">0/8</span></div>
+            <div class="stat-pill"><span class="label">TIME</span> <span id="timer" class="val">0s</span></div>
         </div>
 
-        <!-- 4x4 Cards Grid -->
+        <!-- Cards Grid -->
         <div class="cards-grid" id="cards-grid"></div>
 
         <!-- Win Overlay -->
         <div id="win-banner" class="win-banner hidden">
-            <div class="win-text">🎉 ALL MATCHED!</div>
-            <div id="win-subtext" class="win-subtext">Completed in 16 moves</div>
-            <button id="btn-play-again" class="btn-play-again">PLAY AGAIN</button>
+            <div class="win-text">🎉 BOARD CLEARED!</div>
+            <div id="win-subtext" class="win-subtext">Score: 0 • 16 Moves</div>
+            <div id="win-best-badge" class="win-best-badge">BEST SCORE: 0</div>
+            <button id="btn-play-again" class="btn-play-again">▶ PLAY AGAIN</button>
         </div>
     </div>
 
+    <script src="../../js/arcade-core.js" data-game-id="memory-match"></script>
     <script src="js/game.js"></script>
 </body>
 </html>
-

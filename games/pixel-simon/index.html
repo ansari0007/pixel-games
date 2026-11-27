@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Pixel Simon — Free Pixel Games</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/arcade-core.css">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -12,16 +13,20 @@
         <!-- Floating Back Button -->
         <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
 
+        <!-- Sound Toggle -->
+        <button id="btn-sound" class="sound-top-btn" title="Toggle Sound">🔊</button>
+
         <!-- Header -->
         <header class="game-header">
             <h1 class="game-title">PIXEL SIMON</h1>
-            <p class="game-subtitle">Repeat the sequence of light & sound!</p>
+            <p class="game-subtitle">Tempo speeds up every 4 rounds!</p>
         </header>
 
         <!-- Stats Bar -->
         <div class="stats-bar">
-            <div class="stat-pill"><span class="label">LEVEL:</span> <span id="level" class="val">1</span></div>
-            <div class="stat-pill"><span class="label">BEST:</span> <span id="best-score" class="val">0</span></div>
+            <div class="stat-pill"><span class="label">LEVEL</span> <span id="level" class="val">1</span></div>
+            <div class="stat-pill"><span class="label">SPEED</span> <span id="speed-tag" class="val">1.0x</span></div>
+            <div class="stat-pill"><span class="label">BEST</span> <span id="best-score" class="val">0</span></div>
             <button id="btn-start" class="btn-start">START</button>
         </div>
 
@@ -35,9 +40,12 @@
                 <span id="hub-text">TAP START</span>
             </div>
         </div>
+
+        <!-- Hint / Result Feedback -->
+        <div id="feedback-bar" class="feedback-bar">WATCH THE FLASHES & LISTEN</div>
     </div>
 
+    <script src="../../js/arcade-core.js" data-game-id="pixel-simon"></script>
     <script src="js/game.js"></script>
 </body>
 </html>
-

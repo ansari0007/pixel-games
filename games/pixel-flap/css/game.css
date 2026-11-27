@@ -51,6 +51,21 @@ body {
     box-shadow: 0 0 15px #00f0ff;
 }
 
+.sound-btn {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    font-size: 8px;
+    font-family: inherit;
+    color: #ffe600;
+    background: rgba(8, 4, 25, 0.9);
+    border: 2px solid #ffe600;
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    z-index: 10;
+}
+
 #flap-canvas {
     aspect-ratio: 400 / 600;
     max-width: 95vw;

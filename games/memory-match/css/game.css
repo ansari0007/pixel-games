@@ -121,6 +121,60 @@ body {
     box-shadow: 0 0 15px #ff007f;
 }
 
+.sound-top-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: inherit;
+    font-size: 10px;
+    padding: 6px 9px;
+    background: rgba(12, 5, 30, 0.9);
+    color: #00f0ff;
+    border: 2px solid #00f0ff;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.controls-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    width: 100%;
+    justify-content: center;
+}
+
+.ctrl-chip {
+    font-family: inherit;
+    font-size: 7.5px;
+    padding: 7px 11px;
+    background: #190938;
+    color: #00ff88;
+    border: 2px solid #00ff88;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ctrl-chip.restart-chip {
+    color: #ff007f;
+    border-color: #ff007f;
+}
+
+.cards-grid.grid-3x4 {
+    grid-template-columns: repeat(4, 1fr);
+    height: 245px;
+}
+
+.cards-grid.grid-5x4 {
+    grid-template-columns: repeat(5, 1fr);
+    height: 270px;
+}
+
+.win-best-badge {
+    font-size: 8px;
+    color: #00ff88;
+    margin-bottom: 14px;
+}
+
 /* 4x4 Grid */
 .cards-grid {
     display: grid;

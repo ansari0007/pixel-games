@@ -1,190 +1,153 @@
 /**
  * ============================================================================
- * GAME 32: PIXEL SIMON (Simon Says Memory Game — Beginner-Friendly Edition)
+ * GAME 32: PIXEL SIMON (Dynamic Tempo & Memory Sequence Edition)
  * ============================================================================
  * 
- * In this tutorial game, you will learn:
- * 1. How sequence matching works by comparing a computer array and player array.
- * 2. How to play sequences asynchronously with delays using recursion & setTimeout.
- * 3. How to lock user input while the computer is demonstrating the sequence.
- * 4. How to play clean musical pitches using Web Audio API oscillators.
+ * Beginner Concepts Explained Inside:
+ * 1. Sequence Array Matching: Comparing player taps index-by-index with CPU sequence.
+ * 2. Dynamic Tempo Scaling: Every 4 rounds the playback interval gets faster!
+ * 3. Instant Diagnostic Feedback: Shows which pad was missed when Game Over happens.
+ * 4. Harmonic Web Audio Synthesis + Persistent Best Level (`localStorage`).
  * ============================================================================
  */
-
 (function () {
     'use strict';
 
-    /* ========================================================================
-       1. COLOR CONSTANTS & FREQUENCIES
-       ======================================================================== */
     const COLORS = ['green', 'red', 'yellow', 'blue'];
+    const FREQUENCIES = { green: 415.30, red: 311.13, yellow: 252.00, blue: 209.00 };
 
-    // Authentic frequencies for the 4 classic Simon tones (in Hertz)
-    const FREQUENCIES = {
-        green: 415.30,  // G#4
-        red: 311.13,    // D#4
-        yellow: 252.00, // B3
-        blue: 209.00    // G#3
-    };
-
-    /* ========================================================================
-       2. DOM REFERENCES
-       ======================================================================== */
     const pads = document.querySelectorAll('.pad');
     const levelDisplay = document.getElementById('level');
+    const speedTag = document.getElementById('speed-tag');
     const bestScoreDisplay = document.getElementById('best-score');
     const hubText = document.getElementById('hub-text');
+    const feedbackBar = document.getElementById('feedback-bar');
     const btnStart = document.getElementById('btn-start');
+    const btnSound = document.getElementById('btn-sound');
 
-    /* ========================================================================
-       3. GAME STATE
-       ======================================================================== */
-    let gameSequence = [];   // Array storing the computer's sequence e.g. ['red', 'blue', 'green']
-    let playerSequence = []; // Array storing the player's inputs for the current round
+    let gameSequence = [];
+    let playerSequence = [];
     let level = 1;
     let isPlayerTurn = false;
-    let isGameOver = false;
+    let soundEnabled = true;
 
     let bestScore = parseInt(localStorage.getItem('pixel_simon_bestscore'), 10) || 0;
     bestScoreDisplay.textContent = bestScore;
 
-    /* ========================================================================
-       4. AUDIO SYNTHESIS
-       ======================================================================== */
+    let audioCtx = null;
     function playColorTone(color, duration = 0.25) {
+        if (!soundEnabled) return;
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             if (!AudioContext) return;
-            const ctx = new AudioContext();
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(FREQUENCIES[color] || 300, now);
-
-            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.setValueAtTime(0.24, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(now);
-            osc.stop(now + duration);
-        } catch (e) {
-            // Ignore
-        }
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + duration);
+        } catch (e) {}
     }
 
-    /* ========================================================================
-       5. FLASHING COLOR PADS
-       ======================================================================== */
-    function flashPad(color) {
+    function flashPad(color, holdMs = 210) {
         const pad = document.querySelector(`.pad.${color}`);
         if (!pad) return;
-
         pad.classList.add('lit');
-        playColorTone(color, 0.28);
-
-        setTimeout(() => {
-            pad.classList.remove('lit');
-        }, 220);
+        playColorTone(color, Math.max(0.15, holdMs / 1000));
+        setTimeout(() => pad.classList.remove('lit'), holdMs);
     }
 
-    /* ========================================================================
-       6. SEQUENCE PLAYBACK (Computer Turn)
-       ======================================================================== */
-
-    /**
-     * Adds one new random color to the sequence and plays it for the player.
-     */
     function nextRound() {
         levelDisplay.textContent = level;
         hubText.textContent = 'WATCH!';
+        feedbackBar.textContent = 'MEMORIZE THE LIGHT PATTERN...';
         isPlayerTurn = false;
         playerSequence = [];
 
-        // Pick random color from ['green', 'red', 'yellow', 'blue']
+        // Speed increases smoothly every 4 levels!
+        const speedMult = 1 + Math.floor((level - 1) / 4) * 0.2;
+        speedTag.textContent = `${speedMult.toFixed(1)}x`;
+        const stepMs = Math.max(270, Math.round(540 / speedMult));
+
         const randomColor = COLORS[Math.floor(Math.random() * COLORS.length)];
         gameSequence.push(randomColor);
 
-        // Play the sequence with a staggered delay
         let step = 0;
         const interval = setInterval(() => {
-            flashPad(gameSequence[step]);
+            flashPad(gameSequence[step], Math.round(stepMs * 0.48));
             step++;
-
             if (step >= gameSequence.length) {
                 clearInterval(interval);
-                // Computer finished playing sequence, now it's the player's turn!
                 setTimeout(() => {
                     isPlayerTurn = true;
                     hubText.textContent = 'YOUR TURN!';
-                }, 400);
+                    feedbackBar.textContent = `TAP ${gameSequence.length} COLORS IN ORDER`;
+                }, 320);
             }
-        }, 550);
+        }, stepMs);
     }
 
-    /* ========================================================================
-       7. PLAYER INPUT HANDLING
-       ======================================================================== */
     function handlePadClick(color) {
-        // If it's not the player's turn, ignore all clicks!
         if (!isPlayerTurn) return;
-
-        flashPad(color);
+        flashPad(color, 180);
         playerSequence.push(color);
 
-        // Check if the latest tapped color matches the computer's sequence
-        const currentIndex = playerSequence.length - 1;
-
-        if (playerSequence[currentIndex] !== gameSequence[currentIndex]) {
-            // MISSED! Game Over!
-            triggerGameOver();
+        const idx = playerSequence.length - 1;
+        if (playerSequence[idx] !== gameSequence[idx]) {
+            triggerGameOver(gameSequence[idx]);
             return;
         }
 
-        // Did player finish the full sequence correctly?
         if (playerSequence.length === gameSequence.length) {
             isPlayerTurn = false;
             hubText.textContent = 'NICE!';
+            feedbackBar.textContent = level % 4 === 0 ? '⚡ TEMPO UP! NEXT LEVEL...' : '✨ PERFECT MEMORY! NEXT LEVEL...';
 
-            // Update high score
             if (level > bestScore) {
                 bestScore = level;
                 bestScoreDisplay.textContent = bestScore;
-                localStorage.setItem('pixel_simon_bestscore', bestScore);
+                localStorage.setItem('pixel_simon_bestscore', String(bestScore));
+            }
+            if (window.ArcadeCore) {
+                window.ArcadeCore.recordRound(true, 10 + level * 2);
+                if (level >= 3) window.ArcadeCore.recordCombo(level);
             }
 
-            // Move to next level after a brief pause!
             level++;
-            setTimeout(nextRound, 1000);
+            setTimeout(nextRound, 850);
         }
     }
 
-    function triggerGameOver() {
+    function triggerGameOver(expectedColor) {
         isPlayerTurn = false;
-        isGameOver = true;
-        hubText.textContent = 'GAME OVER!';
+        hubText.textContent = 'WRONG!';
+        feedbackBar.textContent = `💥 EXPECTED ${expectedColor.toUpperCase()}! TAP START TO RETRY`;
 
-        // Error buzzer sound
-        try {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) {
-                const ctx = new AudioContext();
-                const now = ctx.currentTime;
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(120, now);
-                gain.gain.setValueAtTime(0.3, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.4);
-            }
-        } catch (e) {}
+        if (soundEnabled) {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    if (!audioCtx) audioCtx = new AudioContext();
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(125, now);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(now); osc.stop(now + 0.36);
+                }
+            } catch (e) {}
+        }
+
+        // Briefly highlight the correct pad so the player learns what they missed!
+        setTimeout(() => flashPad(expectedColor, 400), 250);
 
         btnStart.textContent = 'RETRY';
         btnStart.disabled = false;
@@ -194,23 +157,17 @@
         gameSequence = [];
         playerSequence = [];
         level = 1;
-        isGameOver = false;
         btnStart.disabled = true;
-        btnStart.textContent = 'PLAYING...';
+        btnStart.textContent = 'ACTIVE';
         nextRound();
     }
 
-    /* ========================================================================
-       8. EVENT LISTENERS
-       ======================================================================== */
     pads.forEach(pad => {
-        pad.addEventListener('click', () => {
-            const color = pad.getAttribute('data-color');
-            handlePadClick(color);
-        });
+        pad.addEventListener('click', () => handlePadClick(pad.getAttribute('data-color')));
     });
-
     btnStart.addEventListener('click', startGame);
-
+    btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+    });
 })();
-

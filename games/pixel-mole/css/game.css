@@ -112,6 +112,155 @@ body {
     margin-bottom: 22px;
 }
 
+.sound-top-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: inherit;
+    font-size: 10px;
+    padding: 6px 9px;
+    background: rgba(14, 5, 33, 0.9);
+    color: #00f0ff;
+    border: 2px solid #00f0ff;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.fever-bar-wrap {
+    position: relative;
+    width: 100%;
+    height: 18px;
+    background: #0b031a;
+    border: 2px solid rgba(255, 230, 0, 0.4);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fever-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, #00f0ff, #ff007f, #ffe600);
+    transition: width 0.2s ease;
+}
+
+.fever-label {
+    position: relative;
+    z-index: 2;
+    font-size: 7px;
+    color: #fff;
+    text-shadow: 0 1px 3px #000;
+}
+
+.combo-val {
+    color: #00ff88 !important;
+}
+
+.mole.bomb {
+    background: #1a1a2e;
+    border-color: #ff0055;
+    box-shadow: 0 0 18px #ff0055;
+}
+
+.mole.bomb::before {
+    content: '💣';
+    top: 18%;
+    left: 22%;
+    font-size: 20px;
+}
+
+.mole.bomb::after {
+    content: '';
+}
+
+.hit-popup {
+    position: absolute;
+    left: 50%;
+    top: 25%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: #ffe600;
+    text-shadow: 0 2px 4px #000;
+    pointer-events: none;
+    z-index: 5;
+    animation: molePopText 0.65s ease-out forwards;
+}
+
+@keyframes molePopText {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -28px) scale(1.2); }
+}
+
+.result-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 2, 16, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    z-index: 20;
+    padding: 18px;
+}
+
+.result-modal.hidden {
+    display: none;
+}
+
+.result-card {
+    width: 100%;
+    background: #12062a;
+    border: 2.5px solid #00f0ff;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.35);
+}
+
+.result-card h2 {
+    font-size: 14px;
+    color: #ffe600;
+    margin-bottom: 10px;
+}
+
+.new-best-pill {
+    display: inline-block;
+    background: #00ff88;
+    color: #05140c;
+    font-size: 7px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    margin-bottom: 12px;
+}
+
+.new-best-pill.hidden { display: none; }
+
+.result-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+}
+
+.r-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    color: #bfefff;
+}
+
+.r-row strong {
+    color: #ffe600;
+}
+
 .hole {
     position: relative;
     overflow: hidden;

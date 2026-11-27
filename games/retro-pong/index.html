@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Retro Pong — Free Pixel Games</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/arcade-core.css">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -15,7 +16,15 @@
         <!-- Controls HUD -->
         <div class="hud-bar">
             <span class="game-title">RETRO PONG</span>
-            <button id="btn-restart" class="btn-hud">🔄 RESET</button>
+            <button id="btn-diff" class="btn-hud diff" title="Change AI Difficulty">⚡ PRO</button>
+            <button id="btn-sound" class="btn-hud sound" title="Toggle Sound">🔊</button>
+            <button id="btn-restart" class="btn-hud" title="Reset Match">🔄 RESET</button>
+        </div>
+
+        <!-- Match Stats Pill -->
+        <div class="stats-strip">
+            <span>🔥 RALLY: <strong id="rally-val">0</strong></span>
+            <span>🏆 TOTAL WINS: <strong id="wins-val">0</strong></span>
         </div>
 
         <!-- Canvas -->
@@ -23,11 +32,11 @@
 
         <!-- Instructions -->
         <div class="instructions">
-            <span>🖱️ MOUSE / TOUCH OR ⬆️ ⬇️ ARROWS TO MOVE PADDLE</span>
+            <span>🖱️ MOUSE / TOUCH OR ⬆️ ⬇️ ARROWS • HIT COURT ORBS FOR BUFFS!</span>
         </div>
     </div>
 
+    <script src="../../js/arcade-core.js" data-game-id="retro-pong"></script>
     <script src="js/game.js"></script>
 </body>
 </html>
-

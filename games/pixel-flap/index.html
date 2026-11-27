@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Pixel Flap — Free Pixel Games</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/arcade-core.css">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -12,16 +13,19 @@
         <!-- Floating Back Button -->
         <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
 
+        <!-- Sound Toggle -->
+        <button id="btn-sound" class="sound-btn" title="Toggle Sound">🔊 SOUND</button>
+
         <!-- Canvas -->
         <canvas id="flap-canvas" width="400" height="600"></canvas>
 
         <!-- Touch Prompt -->
         <div class="touch-prompt">
-            <span>TAP / CLICK OR PRESS SPACE TO FLAP</span>
+            <span>TAP / SPACE TO FLAP • GRAB 🪙 COINS FOR +5 BONUS!</span>
         </div>
     </div>
 
+    <script src="../../js/arcade-core.js" data-game-id="pixel-flap"></script>
     <script src="js/game.js"></script>
 </body>
 </html>
-

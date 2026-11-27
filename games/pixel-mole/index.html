@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Pixel Mole — Free Pixel Games</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/arcade-core.css">
     <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -12,17 +13,27 @@
         <!-- Floating Back Button -->
         <a href="../../index.html" class="back-btn" title="Back to Game Library">← BACK</a>
 
+        <!-- Sound Toggle -->
+        <button id="btn-sound" class="sound-top-btn" title="Toggle Sound">🔊</button>
+
         <!-- Header -->
         <header class="game-header">
             <h1 class="game-title">PIXEL MOLE</h1>
-            <p class="game-subtitle">Whack moles before time runs out!</p>
+            <p class="game-subtitle">Whack moles! Chain combos for FEVER X4!</p>
         </header>
 
         <!-- Stats Bar -->
         <div class="stats-bar">
-            <div class="stat-pill"><span class="label">TIME:</span> <span id="time-left" class="val">30</span>s</div>
-            <div class="stat-pill"><span class="label">SCORE:</span> <span id="score" class="val">0</span></div>
-            <div class="stat-pill"><span class="label">BEST:</span> <span id="high-score" class="val">0</span></div>
+            <div class="stat-pill"><span class="label">TIME</span> <span id="time-left" class="val">30</span>s</div>
+            <div class="stat-pill"><span class="label">SCORE</span> <span id="score" class="val">0</span></div>
+            <div class="stat-pill"><span class="label">COMBO</span> <span id="combo" class="val combo-val">x1</span></div>
+            <div class="stat-pill"><span class="label">BEST</span> <span id="high-score" class="val">0</span></div>
+        </div>
+
+        <!-- Fever Progress Bar -->
+        <div class="fever-bar-wrap">
+            <div id="fever-fill" class="fever-fill" style="width: 0%;"></div>
+            <span id="fever-label" class="fever-label">HIT STREAK: 0</span>
         </div>
 
         <!-- 3x3 Mole Holes Grid -->
@@ -38,11 +49,26 @@
             <div class="hole" data-id="8"><div class="mole" data-id="8"></div></div>
         </div>
 
-        <!-- Start / Restart Button -->
-        <button id="btn-start" class="btn-start">START GAME</button>
+        <!-- Start Button -->
+        <button id="btn-start" class="btn-start">▶ START GAME</button>
+
+        <!-- Non-Blocking Game Over Modal (Replaces native alert!) -->
+        <div id="result-modal" class="result-modal hidden">
+            <div class="result-card">
+                <h2 id="modal-heading">TIME'S UP!</h2>
+                <div id="modal-new-best" class="new-best-pill hidden">🏆 NEW HIGH SCORE!</div>
+                <div class="result-stats">
+                    <div class="r-row"><span>FINAL SCORE</span><strong id="final-score">0</strong></div>
+                    <div class="r-row"><span>BEST SCORE</span><strong id="final-best">0</strong></div>
+                    <div class="r-row"><span>MAX COMBO</span><strong id="final-combo">0</strong></div>
+                    <div class="r-row"><span>ACCURACY</span><strong id="final-acc">100%</strong></div>
+                </div>
+                <button id="btn-play-again" class="btn-start">🔄 PLAY AGAIN</button>
+            </div>
+        </div>
     </div>
 
+    <script src="../../js/arcade-core.js" data-game-id="pixel-mole"></script>
     <script src="js/game.js"></script>
 </body>
 </html>
-

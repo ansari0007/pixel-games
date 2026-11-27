@@ -69,11 +69,38 @@ body {
     margin-bottom: 12px;
 }
 
+.sound-top-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: inherit;
+    font-size: 9px;
+    padding: 6px 9px;
+    background: rgba(4, 15, 10, 0.9);
+    color: #00ff88;
+    border: 2px solid #00ff88;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.btn-mode {
+    font-family: inherit;
+    font-size: 7.5px;
+    padding: 6px 8px;
+    background: #0c2b1e;
+    color: #00f0ff;
+    border: 2px solid #00f0ff;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
 .stats-bar {
     display: flex;
-    gap: 10px;
+    gap: 6px;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .stat-pill {

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Free Pixel Games — Play Free Retro Games Online</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/arcade-core.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -25,6 +26,15 @@
                 <li><a href="#games" class="active">Games</a></li>
                 <li><a href="#about">About</a></li>
             </ul>
+            <div class="nav-arcade-status">
+                <button class="nav-profile-pill" id="nav-arcade-pill" title="Open Trophies & Daily Quests">
+                    <span id="nav-lvl">LVL 1</span>
+                    <span class="nav-sep">•</span>
+                    <span id="nav-coins">50🪙</span>
+                    <span class="nav-sep">•</span>
+                    <span id="nav-streak">1🔥</span>
+                </button>
+            </div>
         </nav>
     </header>
 
@@ -33,9 +43,14 @@
         <div class="hero-content">
             <h1 class="glitch" data-text="FREE PIXEL GAMES">FREE PIXEL GAMES</h1>
             <p class="hero-subtitle">Play awesome retro games for free — no downloads, no sign-ups, just fun!</p>
-            <a href="#games" class="btn-play">
-                <span class="btn-icon">▶</span> START PLAYING
-            </a>
+            <div class="hero-actions">
+                <a href="#games" class="btn-play">
+                    <span class="btn-icon">▶</span> START PLAYING
+                </a>
+                <button id="btn-hero-lucky" class="btn-lucky" title="Launch a random arcade game immediately!">
+                    🎲 MYSTERY GAME
+                </button>
+            </div>
         </div>
         <div class="hero-decoration">
             <div class="pixel-art-scene">
@@ -49,6 +64,38 @@
         <div class="section-header">
             <h2>🎮 GAME LIBRARY</h2>
             <p>Choose a game and start playing instantly!</p>
+        </div>
+
+        <!-- Arcade Profile & Daily Quests Hub -->
+        <div id="arcade-hub-strip" class="arcade-hub-strip">
+            <div class="hub-player-card">
+                <div class="hub-rank-header">
+                    <span class="hub-lvl-badge" id="hub-lvl-badge">LVL 1</span>
+                    <span class="hub-rank-title" id="hub-rank-title">PIXEL ROOKIE</span>
+                    <span class="hub-streak-tag" id="hub-streak-tag">🔥 1D STREAK</span>
+                </div>
+                <div class="hub-xp-bar-wrap">
+                    <div class="hub-xp-bar-fill" id="hub-xp-fill" style="width: 0%;"></div>
+                </div>
+                <div class="hub-xp-meta">
+                    <span id="hub-xp-text">0 / 100 XP</span>
+                    <span id="hub-coins-text">🪙 50 COINS</span>
+                </div>
+                <div class="hub-buttons-row">
+                    <button id="btn-hub-trophies" class="hub-mini-btn">🏆 TROPHIES (<span id="hub-trophy-count">0/16</span>)</button>
+                    <button id="btn-hub-random" class="hub-mini-btn accent">🎲 FEELING LUCKY</button>
+                </div>
+            </div>
+            <div class="hub-missions-card">
+                <div class="hub-missions-title">⚡ DAILY ARCADE QUESTS</div>
+                <div class="hub-missions-list" id="hub-missions-list"></div>
+            </div>
+        </div>
+
+        <!-- Continue Playing / Favorites Quick Shelf -->
+        <div id="recent-shelf" class="recent-shelf hidden">
+            <div class="recent-shelf-title">⚡ JUMP BACK IN</div>
+            <div class="recent-shelf-row" id="recent-shelf-row"></div>
         </div>
 
         <!-- Library Controls (Search & Category Filters) -->
@@ -86,6 +133,9 @@
                 </button>
                 <button class="filter-btn" data-category="classic">
                     <span class="filter-icon">🎲</span> CLASSIC & BOARD <span class="filter-count">(11)</span>
+                </button>
+                <button class="filter-btn" data-category="favorites">
+                    <span class="filter-icon">⭐</span> FAVORITES <span class="filter-count">(0)</span>
                 </button>
             </div>
 
@@ -984,6 +1034,7 @@
         <p>© 2026 Free Pixel Games — Made with ❤️ and pixels</p>
     </footer>
 
+    <script src="js/arcade-core.js"></script>
     <script src="js/site.js"></script>
 </body>
 </html>

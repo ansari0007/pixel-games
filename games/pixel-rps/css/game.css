@@ -101,6 +101,25 @@ body {
     text-shadow: 0 0 6px #ffe600;
 }
 
+.sound-top-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: inherit;
+    font-size: 10px;
+    padding: 6px 9px;
+    background: rgba(14, 5, 30, 0.9);
+    color: #00f0ff;
+    border: 2px solid #00f0ff;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.arena.hot-streak {
+    border-color: #ffe600;
+    box-shadow: 0 0 22px rgba(255, 230, 0, 0.45);
+}
+
 /* Arena Display */
 .arena {
     display: flex;

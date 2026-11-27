@@ -1,134 +1,131 @@
 /**
  * ============================================================================
- * GAME 34: PIXEL MINE (Mini Minesweeper — Beginner-Friendly Edition)
+ * GAME 34: PIXEL MINE (Mini Minesweeper — Safe First-Click & Timer Edition)
  * ============================================================================
  * 
- * In this tutorial game, you will learn:
- * 1. How to generate a 2D grid array `grid[row][col]`.
- * 2. How to randomly place mines without placing duplicates.
- * 3. How to count neighbor mines using 8-directional coordinate offsets.
- * 4. How the "Flood Fill" recursive algorithm automatically uncovers connected blank cells!
- * 5. How to handle right-clicks (`contextmenu` event) and mobile flag toggle buttons.
- * 6. How to evaluate the Win condition (all non-mine cells revealed).
+ * Beginner Concepts Explained Inside:
+ * 1. Safe First-Click Guarantee: Mines are generated ONLY AFTER your first tap,
+ *    excluding your clicked cell and its 8 immediate neighbors!
+ * 2. Multi-Difficulty Grids: 8x8 (10 mines), 10x10 (16 mines), 12x12 (24 mines).
+ * 3. Recursive Flood Fill: Clicking a 0-mine tile cascades cleanly outward.
+ * 4. Persistent Wins Counter (`localStorage`) + Best Time + `ArcadeCore` Trophies!
  * ============================================================================
  */
-
 (function () {
     'use strict';
 
-    /* ========================================================================
-       1. GRID & GAME CONSTANTS
-       ======================================================================== */
-    const ROWS = 8;
-    const COLS = 8;
-    const TOTAL_MINES = 10;
-    const TOTAL_SAFE_CELLS = ROWS * COLS - TOTAL_MINES; // 64 - 10 = 54 cells to win
+    const PRESETS = [
+        { label: '📐 8x8 EASY', size: 8, mines: 10 },
+        { label: '📐 10x10 MED', size: 10, mines: 16 },
+        { label: '📐 12x12 HARD', size: 12, mines: 24 }
+    ];
 
-    /* ========================================================================
-       2. DOM REFERENCES
-       ======================================================================== */
     const boardEl = document.getElementById('board');
     const minesLeftDisplay = document.getElementById('mines-left');
+    const timerDisplay = document.getElementById('timer');
+    const winsDisplay = document.getElementById('wins');
     const statusMsg = document.getElementById('status-msg');
+    const btnDiff = document.getElementById('btn-diff');
     const btnFlagMode = document.getElementById('btn-flag-mode');
     const btnRestart = document.getElementById('btn-restart');
+    const btnSound = document.getElementById('btn-sound');
 
-    /* ========================================================================
-       3. GAME STATE
-       ======================================================================== */
-    // 2D grid array representing each cell on the board
-    // Each cell object contains:
-    // { r, c, isMine: false, isRevealed: false, isFlagged: false, neighborCount: 0, el: HTMLElement }
+    let presetIndex = 0;
+    let ROWS = 8;
+    let COLS = 8;
+    let TOTAL_MINES = 10;
+
     let grid = [];
     let revealedSafeCount = 0;
+    let minesGenerated = false; // Becomes true ONLY on player's very first click!
     let isGameOver = false;
-    let flagMode = false; // When true (on mobile), clicking places a flag instead of digging!
+    let flagMode = false;
+    let soundEnabled = true;
 
-    /* ========================================================================
-       4. AUDIO SYNTHESIS
-       ======================================================================== */
+    let elapsedSec = 0;
+    let timerInterval = null;
+    let totalWins = parseInt(localStorage.getItem('pixel_mine_wins'), 10) || 0;
+    winsDisplay.textContent = totalWins;
+
+    let audioCtx = null;
     function playBeep(freq, type = 'sine', duration = 0.08) {
+        if (!soundEnabled) return;
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
             if (!AudioContext) return;
-            const audioCtx = new AudioContext();
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
             const now = audioCtx.currentTime;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-
             osc.type = type;
             osc.frequency.setValueAtTime(freq, now);
-
-            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.setValueAtTime(0.18, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now);
-            osc.stop(now + duration);
-        } catch (e) {
-            // Ignore
-        }
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + duration);
+        } catch (e) {}
     }
 
-    /* ========================================================================
-       5. BOARD GENERATION & MINE PLACEMENT
-       ======================================================================== */
     function initGame() {
-        boardEl.innerHTML = '';
-        grid = [];
+        const preset = PRESETS[presetIndex];
+        ROWS = preset.size;
+        COLS = preset.size;
+        TOTAL_MINES = preset.mines;
+
+        clearInterval(timerInterval);
+        elapsedSec = 0;
+        timerDisplay.textContent = '0s';
+        minesGenerated = false;
         revealedSafeCount = 0;
         isGameOver = false;
+
         minesLeftDisplay.textContent = TOTAL_MINES;
-        statusMsg.textContent = 'FIND ALL 10 MINES!';
+        statusMsg.textContent = 'TAP ANY TILE (1ST CLICK IS SAFE!)';
         statusMsg.style.color = '#ffe600';
 
-        // 1. Create Empty 8x8 Grid
+        boardEl.innerHTML = '';
+        boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+        grid = [];
+
         for (let r = 0; r < ROWS; r++) {
             grid[r] = [];
             for (let c = 0; c < COLS; c++) {
                 const cellBtn = document.createElement('div');
-                cellBtn.classList.add('cell');
-                cellBtn.dataset.row = r;
-                cellBtn.dataset.col = c;
+                cellBtn.className = 'cell';
+                cellBtn.style.fontSize = ROWS >= 12 ? '8px' : (ROWS >= 10 ? '9px' : '11px');
 
-                grid[r][c] = {
-                    r,
-                    c,
-                    isMine: false,
-                    isRevealed: false,
-                    isFlagged: false,
-                    neighborCount: 0,
-                    el: cellBtn
-                };
+                grid[r][c] = { r, c, isMine: false, isRevealed: false, isFlagged: false, neighborCount: 0, el: cellBtn };
 
-                // Left click / tap handler
                 cellBtn.addEventListener('click', () => handleCellClick(r, c));
-
-                // Right click handler for placing flags
                 cellBtn.addEventListener('contextmenu', e => {
-                    e.preventDefault(); // Prevent standard browser right-click menu!
+                    e.preventDefault();
                     toggleFlag(r, c);
                 });
 
                 boardEl.appendChild(cellBtn);
             }
         }
+    }
 
-        // 2. Randomly Scatter 10 Mines
-        let minesPlaced = 0;
-        while (minesPlaced < TOTAL_MINES) {
-            const randR = Math.floor(Math.random() * ROWS);
-            const randC = Math.floor(Math.random() * COLS);
+    /**
+     * Generates mines AFTER the first click so the starting area is always clean!
+     */
+    function placeMinesSafely(safeRow, safeCol) {
+        let placed = 0;
+        while (placed < TOTAL_MINES) {
+            const rr = Math.floor(Math.random() * ROWS);
+            const cc = Math.floor(Math.random() * COLS);
 
-            if (!grid[randR][randC].isMine) {
-                grid[randR][randC].isMine = true;
-                minesPlaced++;
+            // Protect clicked cell + its 8 immediate neighbors!
+            const inSafeZone = Math.abs(rr - safeRow) <= 1 && Math.abs(cc - safeCol) <= 1;
+            if (!inSafeZone && !grid[rr][cc].isMine) {
+                grid[rr][cc].isMine = true;
+                placed++;
             }
         }
 
-        // 3. Calculate Neighbor Mine Counts for Every Cell
+        // Compute neighbor counts
         for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
                 if (!grid[r][c].isMine) {
@@ -136,103 +133,76 @@
                 }
             }
         }
+
+        minesGenerated = true;
+        timerInterval = setInterval(() => {
+            elapsedSec++;
+            timerDisplay.textContent = `${elapsedSec}s`;
+        }, 1000);
     }
 
-    /**
-     * Checks all 8 surrounding neighbors:
-     * (-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1)
-     */
     function countNeighborMines(row, col) {
         let count = 0;
         for (let dr = -1; dr <= 1; dr++) {
             for (let dc = -1; dc <= 1; dc++) {
-                if (dr === 0 && dc === 0) continue; // Skip cell itself!
-                const nr = row + dr;
-                const nc = col + dc;
-
-                // Check bounds
-                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
-                    if (grid[nr][nc].isMine) {
-                        count++;
-                    }
+                if (dr === 0 && dc === 0) continue;
+                const nr = row + dr, nc = col + dc;
+                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc].isMine) {
+                    count++;
                 }
             }
         }
         return count;
     }
 
-    /* ========================================================================
-       6. REVEALING CELLS & FLOOD FILL RECURSION
-       ======================================================================== */
-
     function handleCellClick(r, c) {
         if (isGameOver) return;
-
-        // If mobile flag mode is active, clicking toggles a flag
-        if (flagMode) {
-            toggleFlag(r, c);
-            return;
-        }
+        if (flagMode) { toggleFlag(r, c); return; }
 
         const cell = grid[r][c];
-
-        // Can't reveal an already revealed or flagged cell
         if (cell.isRevealed || cell.isFlagged) return;
 
-        // CASE 1: Clicked a Mine -> BOOM!
+        // First click initializes mines safely & starts timer!
+        if (!minesGenerated) {
+            placeMinesSafely(r, c);
+            statusMsg.textContent = 'CLEAR THE FIELD!';
+        }
+
         if (cell.isMine) {
             triggerGameOver(false);
             return;
         }
 
-        // CASE 2: Clicked a Safe Cell
         revealCell(r, c);
 
-        // Check if all safe cells have been uncovered!
-        if (revealedSafeCount === TOTAL_SAFE_CELLS) {
+        const safeTarget = ROWS * COLS - TOTAL_MINES;
+        if (revealedSafeCount === safeTarget) {
             triggerGameOver(true);
         }
     }
 
-    /**
-     * Reveals a cell. If its neighbor count is 0, recursively reveals
-     * all adjacent cells (Flood Fill algorithm)!
-     */
     function revealCell(r, c) {
-        // Bounds check
         if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
-
         const cell = grid[r][c];
-
-        // Stop if already revealed, flagged, or is a mine
         if (cell.isRevealed || cell.isFlagged || cell.isMine) return;
 
-        // Mark as revealed
         cell.isRevealed = true;
         revealedSafeCount++;
         cell.el.classList.add('revealed');
-
         playBeep(480, 'triangle', 0.04);
 
         if (cell.neighborCount > 0) {
-            // Display number
             cell.el.textContent = cell.neighborCount;
             cell.el.classList.add(`n${cell.neighborCount}`);
         } else {
-            // Count is 0: Automatically reveal all 8 neighbors!
             for (let dr = -1; dr <= 1; dr++) {
                 for (let dc = -1; dc <= 1; dc++) {
-                    if (dr !== 0 || dc !== 0) {
-                        revealCell(r + dr, c + dc);
-                    }
+                    if (dr !== 0 || dc !== 0) revealCell(r + dr, c + dc);
                 }
             }
         }
     }
 
-    /* ========================================================================
-       7. FLAGGING MINES
-       ======================================================================== */
     function toggleFlag(r, c) {
         if (isGameOver) return;
         const cell = grid[r][c];
@@ -240,58 +210,62 @@
 
         cell.isFlagged = !cell.isFlagged;
         cell.el.textContent = cell.isFlagged ? '🚩' : '';
-        playBeep(600, 'sine', 0.05);
+        playBeep(620, 'sine', 0.05);
 
-        // Recalculate remaining mines count
         let flaggedCount = 0;
-        for (let row of grid) {
-            for (let cl of row) {
-                if (cl.isFlagged) flaggedCount++;
-            }
+        for (const row of grid) {
+            for (const cl of row) if (cl.isFlagged) flaggedCount++;
         }
         minesLeftDisplay.textContent = Math.max(0, TOTAL_MINES - flaggedCount);
     }
 
-    /* ========================================================================
-       8. GAME OVER / VICTORY
-       ======================================================================== */
     function triggerGameOver(won) {
         isGameOver = true;
+        clearInterval(timerInterval);
 
         if (won) {
-            statusMsg.textContent = '🎉 YOU WIN! ARENA CLEARED!';
+            totalWins++;
+            winsDisplay.textContent = totalWins;
+            localStorage.setItem('pixel_mine_wins', String(totalWins));
+            statusMsg.textContent = `🎉 CLEARED IN ${elapsedSec}s!`;
             statusMsg.style.color = '#00ff88';
-            playBeep(880, 'square', 0.4);
-        } else {
-            statusMsg.textContent = '💥 BOOM! MINE DETONATED!';
-            statusMsg.style.color = '#ff0055';
-            playBeep(120, 'sawtooth', 0.5);
+            playBeep(880, 'square', 0.35);
 
-            // Reveal all mines on the board
-            for (let r = 0; r < ROWS; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    const cl = grid[r][c];
-                    if (cl.isMine) {
-                        cl.el.classList.add('mine');
-                        cl.el.textContent = '💣';
-                    }
+            // Auto-flag all mines visually on victory!
+            for (const row of grid) {
+                for (const cl of row) {
+                    if (cl.isMine) cl.el.textContent = '🚩';
                 }
             }
+            if (window.ArcadeCore) window.ArcadeCore.recordRound(true, 25 + presetIndex * 10);
+        } else {
+            statusMsg.textContent = '💥 BOOM! TAP RESET TO TRY AGAIN';
+            statusMsg.style.color = '#ff0055';
+            playBeep(125, 'sawtooth', 0.45);
+            for (const row of grid) {
+                for (const cl of row) {
+                    if (cl.isMine) { cl.el.classList.add('mine'); cl.el.textContent = '💣'; }
+                }
+            }
+            if (window.ArcadeCore) window.ArcadeCore.recordRound(false, 5);
         }
     }
 
-    /* ========================================================================
-       9. CONTROLS & LISTENERS
-       ======================================================================== */
     btnRestart.addEventListener('click', initGame);
-
+    btnDiff.addEventListener('click', () => {
+        presetIndex = (presetIndex + 1) % PRESETS.length;
+        btnDiff.textContent = PRESETS[presetIndex].label;
+        initGame();
+    });
     btnFlagMode.addEventListener('click', () => {
         flagMode = !flagMode;
         btnFlagMode.classList.toggle('active', flagMode);
         btnFlagMode.textContent = flagMode ? '🚩 FLAG' : '⛏️ DIG';
     });
+    btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+    });
 
     initGame();
-
 })();
-
